@@ -3,6 +3,7 @@
 #   月払い: 1人目 2,200円、2人目から 1人 1,100円
 #   年払い: 1人目 22,000円、2人目から 1人 11,000円
 # 使い方: stripe login を 済ませてから  bash tools/stripe_prices.sh
+# ※ 2026-12-11 から checkout 関数が 無ければ 自分で 作る（_shared.ts の ensurePrice）ので、ふだんは 実行しなくて よい
 # 作った 値段には lookup_key（jibun_month_v2 / jibun_year_v2）を つけるので、Supabase 側の 設定は いらない
 set -e
 cd "$(dirname "$0")/.."

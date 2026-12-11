@@ -1,6 +1,6 @@
 // 購入ページ（Stripe Checkout）を 作る。登録から 3日以内なら 1か月無料（trial 30日）
 // 値段は 子どもの 人数ごと（段階料金: 1人目 2,200円、2人目から 1,100円。年は 22,000円／11,000円）。数量＝人数
-import { cors, json, stripe, userClient, adminClient, appUrl } from '../_shared.ts';
+import { cors, json, stripe, userClient, adminClient, appUrl, ensurePrice } from '../_shared.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -8,15 +8,12 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const plan = body.plan === 'year' ? 'year' : 'month';
     const kids = Math.min(10, Math.max(1, Math.floor(Number(body.kids) || 1)));
-    // 値段は lookup_key で さがす（tools/stripe_prices.sh で 作る）。古い 価格ID（1家庭 定額）には もどさない＝人数分 かかって しまうため
-    const key = plan === 'year' ? 'jibun_year_v2' : 'jibun_month_v2';
-    const found = await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 });
-    const price = found.data[0]?.id;
-    if (!price) return json({ error: 'price not configured (run tools/stripe_prices.sh)' }, 500);
-
     const sb = userClient(req);
     const { data: { user }, error } = await sb.auth.getUser();
     if (error || !user) return json({ error: 'not signed in' }, 401);
+
+    // 値段は lookup_key で さがし、無ければ 作る（_shared.ts）。古い 価格ID（1家庭 定額）には もどさない
+    const price = await ensurePrice(plan);
 
     const admin = adminClient();
     const { data: fam } = await admin.from('families').select('created_at').eq('id', user.id).maybeSingle();
