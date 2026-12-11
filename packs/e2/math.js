@@ -1,7 +1,8 @@
-// じぶんドリル 型ライブラリ: 小2 さんすう（文章題 34型 + ちょうせん 6型）
-// すずドリル v25 の TYPES/UNITS/GEN/LESSONS/SCHOOL/HINTS をそのまま移したもの。生成器の検証は tools/verify.js
+// じぶんドリル 型ライブラリ: 小2 さんすう（文章題・時計・長さ・かさ・たし算の くふう ＋ ちょうせん）
+// すずドリル v45 の TYPES/UNITS/GEN/LESSONS/SCHOOL/HINTS を そのまま 移した もの。検証は node tools/verify.js e2 math 400
 PACKS.register('e2', 'math', function (H) {
   var ri = H.ri, ch = H.ch, gd = H.gd, step5 = H.step5, num = H.num, pair = H.pair, pk = H.pk, P = H.P, tm = H.tm;
+  var boxes = H.boxes, TMIN5 = H.TMIN5, tmod = H.tmod, tmt = H.tmt, clockSVG = H.clockSVG, rulerSVG = H.rulerSVG, qpic = H.qpic;
   var TYPES = {"awasete":{"name":"あわせて いくつ","unit":"tashihiki"},"fueru":{"name":"ふえると いくつ","unit":"tashihiki"},"nokori":{"name":"のこりは いくつ","unit":"tashihiki"},"chigai":{"name":"ちがいは いくつ","unit":"tashihiki"},"mittsu":{"name":"3つの 数","unit":"tashihiki"},"hajime":{"name":"はじめは いくつ","unit":"tashihiki"},"ikutsu_tsukatta":{"name":"いくつ つかった","unit":"tashihiki"},"kago":{"name":"かご＋ばら","unit":"tashihiki"},"sorezore":{"name":"それぞれ 〜ずつ","unit":"tashihiki"},"dochira":{"name":"どちらが どれだけ 多い","unit":"tashihiki"},"ookii_hou":{"name":"多い ほうは いくつ","unit":"zu"},"chiisai_hou":{"name":"少ない ほうは いくつ","unit":"zu"},"toshi":{"name":"年れい","unit":"zu"},"nanbanme":{"name":"なんばんめ と ぜんぶ","unit":"narabi"},"ryougawa":{"name":"まえから・うしろから","unit":"narabi"},"mae_ushiro":{"name":"まえ・うしろ・自分","unit":"narabi"},"aida":{"name":"いちれつの あいだの 数","unit":"narabi"},"wa":{"name":"わの あいだの 数","unit":"narabi"},"nagasa_tashi":{"name":"長さの たし算","unit":"nagasa"},"nagasa_hiki":{"name":"長さの ひき算","unit":"nagasa"},"nagasa_chigai":{"name":"長さの ちがい","unit":"nagasa"},"m_cm_tashi":{"name":"mと cmの たし算","unit":"nagasa"},"m_cm_hiki":{"name":"mと cmの ひき算","unit":"nagasa"},"kasa_tashi":{"name":"かさの たし算","unit":"kasa"},"kasa_hiki":{"name":"かさの ひき算","unit":"kasa"},"jikoku_ato":{"name":"○分後の 時こく","unit":"toki"},"jikoku_mae":{"name":"○分前の 時こく","unit":"toki"},"jikan":{"name":"かかった 時間","unit":"toki"},"kakezan":{"name":"1つ分 × いくつ分","unit":"kakezan"},"bai":{"name":"○ばい","unit":"kakezan"},"kakezan_tashi":{"name":"かけ算と たし算","unit":"kakezan"},"okane":{"name":"おつり","unit":"okane"},"hyaku":{"name":"100が いくつ","unit":"okane"},"hanbun":{"name":"半分","unit":"okane"}};
   var LESSONS = {"kago":{"title":"かご＋ばら の もんだい","why":"かごや はこの 中身を ぜんぶ たしてから、ばらの 分を たします。それから 食べた 分を ひきます。「一人 2こずつ」の ときは、食べた 数も 2+2+2… で 先に 出します。","ex":["1かご 6こ が 2かご → <em>6+6=12</em>","ばらの 3こを たして <em>12+3=15</em>","5人が 1こずつ 食べたので <em>15-5=10</em>","こたえ <em>10こ</em>"],"ng":"1かご分だけで <b>6-5</b> と しない。かごが 2つなら 2かご分を たす。"},"sorezore":{"title":"「それぞれ 〜ずつ」の もんだい","why":"「あさと ひるに それぞれ 7こずつ」は、あさに 7こ、ひるに 7こ。ぜんぶで 2回 へって います。だから ひき算も 2回 します。","ex":["<em>53-7=46</em>","つづけて <em>46-7=39</em>","こたえ <em>39こ</em>"],"ng":"1回だけ ひいて <b>46</b> で 止まらない。「それぞれ」は 2人分・2回分。"},"dochira":{"title":"「どちらが どれだけ 多い」の もんだい","why":"ひき算を 2回 します。①あわせた 数から わかって いる ほうを ひいて、もう一方の 数を 出す。②大きい ほうから 小さい ほうを ひく。③「どちらが」も こたえに 書く。","ex":["金魚の 数 → <em>120-40=80</em>","くらべる → <em>80-40=40</em>","こたえ <em>金魚が 40ぴき 多い</em>"],"ng":"1回目の <b>80</b> を こたえに しない。多い ほうの 名前も まちがえない。"},"aida":{"title":"いちれつの「あいだの 数」","why":"れつに ならんだ 人の あいだの 数は、人数より 1 少ない（○|○|○ は 3人で あいだ 2つ）。そこに 1人ずつ 入るので、もとの 人数に あいだの 数を たします。","ex":["あいだ → <em>35-1=34</em>","みんなで → <em>35+34=69</em>","こたえ <em>69人</em>"],"ng":"<b>35-1=34</b> で 止まらない（人は ふえる）。あいだの 数を 出した しきも 書く。"},"wa":{"title":"わ（丸）の「あいだの 数」","why":"わに なると、さいごの 人と さいしょの 人も となり合います。だから あいだの 数は 人数と 同じ。いちれつ（−1）と ちがう ところです。","ex":["36人が わ → あいだも <em>36</em>","みんなで → <em>36+36=72</em>","こたえ <em>72人</em>"],"ng":"いちれつと 同じに <b>36-1=35</b> と しない。"},"nagasa_hiki":{"title":"長さの ひき算（cm と mm）","why":"cmは cmどうし、mmは mmどうしで ひきます。ひっさんは cmと mmを たてに そろえて 書きます。mmが 0に なったら、cmだけ 書きます。","ex":["cm → <em>15-5=10</em>　mm → <em>8-5=3</em>","こたえ <em>10cm3mm</em>","57cm9mm − 6cm9mm なら mmは 0 → こたえ <em>51cm</em>"],"ng":"mmの ひき算を <b>8-5=4</b> の ように ずらさない。<b>51cm0mm</b> とは 書かない。"},"nagasa_tashi":{"title":"長さの たし算（くり上がり）","why":"mmどうしを たして 10を こえたら、10mm を 1cm に くり上げます。cmどうしを たした 数に、その 1cm を たします。","ex":["mm → <em>4+8=12mm → 1cm2mm</em>","cm → <em>23+7=30</em>","あわせて <em>31cm2mm</em>"],"ng":"<b>30cm12mm</b> の まま 書かない。"},"toshi":{"title":"年れいの もんだい","why":"「きょ年 7さい」と 書いて あったら、今は 1つ ふえて 8さい。先に 今の 年れいを 出してから、とし上の 分を たします。しきは 2つ。","ex":["今の わたし → <em>7+1=8</em>","姉は 7さい 上 → <em>8+7=15</em>","こたえ <em>15さい</em>"],"ng":"きょ年の ままで <b>7+7=14</b> と しない。"},"mae_ushiro":{"title":"まえと うしろと 自分","why":"まえの 人と うしろの 人を たしただけでは、自分が 入って いません。さいごに +1 します。○○○○○○ ● ○○○○○ の 図を かくと たしかめられます。","ex":["<em>6+5+1=12</em>","こたえ <em>12人</em>"],"ng":"<b>6+5=11</b> で 止まらない。「ならんで いる 人 ぜんぶ」には 自分も 入る。"},"awasete":{"title":"「あわせて いくつ」の もんだい","why":"2つの 数を 1つに まとめる ときは たし算です。「あわせて」「ぜんぶで」「みんなで」が 合図。大きい 数と 小さい 数の どちらが 先でも こたえは 同じです。","ex":["赤い 花 24本と 白い 花 18本 → <em>24+18=42</em>","こたえ <em>42本</em>"],"ng":"「ちがい」と まちがえて <b>24-18</b> と しない。"},"fueru":{"title":"「ふえると いくつ」の もんだい","why":"はじめの 数に、ふえた 数を たします。「のって きました」「もらいました」「さきました」は ふえる 合図です。","ex":["はじめ 17人、8人 のって きた → <em>17+8=25</em>","こたえ <em>25人</em>"],"ng":"「のって きた」を ひき算に しない。"},"nokori":{"title":"「のこりは いくつ」の もんだい","why":"はじめの 数から、つかった 数を ひきます。一の位が ひけない ときは 十の位から 10 くり下げます。ひっさんは 位を たてに そろえて。","ex":["42まい あって 15まい つかった → <em>42-15=27</em>","一の位：2から 5は ひけないので 12-5=7、十の位：3-1=2"],"ng":"一の位を 上下 逆に <b>5-2=3</b> と ひかない。"},"chigai":{"title":"「ちがいは いくつ」の もんだい","why":"2つの 数が 両方 わかって いるので、大きい ほうから 小さい ほうを ひきます。こたえには「どちらが」も 書きます。","ex":["りんご 36こ、みかん 24こ → <em>36-24=12</em>","こたえ <em>りんごが 12こ 多い</em>"],"ng":"小さい ほうから ひこうと しない。「どちらが」を 書き忘れない。"},"mittsu":{"title":"「3つの 数」の もんだい","why":"前から じゅんに たします。10の まとまりが 作れる 2つを 先に たすと らくに なります（12+8=20 の ように）。","ex":["<em>12+8=20</em>","<em>20+5=25</em>","こたえ <em>25人</em>"],"ng":"3つ目の 数を たし忘れない。"},"hajime":{"title":"「はじめは いくつ」の もんだい","why":"はじめの 数が わからない ときは、テープ図に かきます。へって のこった なら「のこり＋へった数」。ふえて なった なら「なった数−ふえた数」。文の 動きと 反対の 計算に なります。","ex":["13こ 食べて のこり 19こ → はじめは <em>19+13=32</em>","12こ もらって ぜんぶで 47こ → はじめは <em>47-12=35</em>"],"ng":"「食べた」に つられて <b>19-13</b> と しない。図を かいて たしかめる。"},"ikutsu_tsukatta":{"title":"「いくつ つかった」の もんだい","why":"へった 数は「はじめ−のこり」。ふえた 数は「なった数−はじめ」。どちらも 大きい ほうから 小さい ほうを ひきます。","ex":["45まい あって のこり 28まい → つかったのは <em>45-28=17</em>","こたえ <em>17まい</em>"],"ng":"<b>45+28</b> と たさない。"},"ookii_hou":{"title":"「多い ほうは いくつ」の もんだい","why":"「みかんは りんごより 6こ 多い」→ みかんの テープは りんごより 6こ 長い。りんごが わかって いれば、みかんは りんご＋6。","ex":["りんご 15こ、みかんは 6こ 多い → <em>15+6=21</em>","こたえ <em>21こ</em>"],"ng":"「多い」を 見て ひき算に しない。どちらが 多いのか 図で たしかめる。"},"chiisai_hou":{"title":"「少ない ほうは いくつ」の もんだい","why":"「みかんは りんごより 6こ 多い」で、わかって いるのが みかんなら、りんごは みかん−6。「多い」と 書いて あっても、もとめる ほうが 少ないなら ひき算です。","ex":["みかん 21こ、みかんは りんごより 6こ 多い → りんごは <em>21-6=15</em>","こたえ <em>15こ</em>"],"ng":"「多い＝たし算」と 思い込まない。もとめる ほうが 長い テープか 短い テープか を 見る。"},"nanbanme":{"title":"「なんばんめ」と「ぜんぶで」","why":"「まえから 7ばんめ」には 自分が 入って います。だから うしろの 人数を たすだけで ぜんぶの 人数に なります。","ex":["まえから 7ばんめ、うしろに 5人 → <em>7+5=12</em>","こたえ <em>12人</em>"],"ng":"自分の 分を <b>+1</b> して しまわない（7ばんめに 自分が 入って いる）。"},"ryougawa":{"title":"「まえから○ばんめ・うしろから○ばんめ」","why":"まえから 数えても うしろから 数えても、自分は 1回ずつ 数えられて います。たすと 自分を 2回 数えて しまうので、1 ひきます。","ex":["まえから 6ばんめ、うしろから 4ばんめ → <em>6+4=10</em>","自分を 2回 数えたので <em>10-1=9</em>","こたえ <em>9人</em>"],"ng":"<b>6+4=10</b> の まま こたえに しない。○を かいて たしかめる。"},"nagasa_chigai":{"title":"「長さの ちがい」の もんだい","why":"長い ほうから 短い ほうを ひきます。cmどうしで 計算し、こたえには「どちらが」を 書きます。","ex":["赤 24cm、青 17cm → <em>24-17=7</em>","こたえ <em>赤い テープが 7cm 長い</em>"],"ng":"「どちらが」を 書き忘れない。"},"m_cm_tashi":{"title":"mと cmの たし算","why":"cmどうしを たして 100を こえたら、100cm を 1m に くり上げます。1m=100cm を おぼえて おきましょう。","ex":["1m70cm＋45cm → cm：<em>70+45=115cm</em>","115cm は <em>1m15cm</em>","1m＋1m15cm＝<em>2m15cm</em>"],"ng":"<b>1m115cm</b> の まま 書かない。"},"m_cm_hiki":{"title":"mと cmの ひき算","why":"cmが ひけない ときは、1m を 100cm に くずして たします。","ex":["2m30cm−80cm → 30から 80は ひけない","1m を くずして <em>1m130cm−80cm=1m50cm</em>"],"ng":"「30−80 が できない」で 止まらない。1m を くずす。"},"kasa_tashi":{"title":"かさの たし算（L と dL）","why":"dLどうし、Lどうしを たします。dLが 10に なったら 1L に くり上げ。1L=10dL です。","ex":["1L3dL＋2L5dL → dL：<em>3+5=8</em>　L：<em>1+2=3</em>","こたえ <em>3L8dL</em>"],"ng":"Lと dLを まぜて <b>1+3+2+5</b> と しない。"},"kasa_hiki":{"title":"かさの ひき算（L と dL）","why":"dLが ひけない ときは、1L を 10dL に くずします。","ex":["3L2dL−1L5dL → 2から 5は ひけない","1L を くずして <em>2L12dL−1L5dL=1L7dL</em>"],"ng":"<b>2−5</b> で 止まらない。"},"jikoku_ato":{"title":"「○分後」の 時こく","why":"分どうしを たして、60分に なったら 1時間 すすめます。時計の 長い はりを うごかして たしかめましょう。","ex":["9時40分の 30分後 → <em>40+30=70分</em>","70分＝1時間10分 → <em>10時10分</em>"],"ng":"<b>9時70分</b> と 書かない。"},"jikoku_mae":{"title":"「○分前」の 時こく","why":"分が ひけない ときは、1時間 もどして 60分 たしてから ひきます。","ex":["10時10分の 35分前 → 10から 35は ひけない","9時70分と 考えて <em>70-35=35</em> → <em>9時35分</em>"],"ng":"<b>10−35</b> で 止まらない。"},"jikan":{"title":"「かかった 時間」","why":"「時こく」は 時計の さす ところ、「時間」は その あいだの 長さです。おわりまで 長い はりが どれだけ すすんだかを 数えます。","ex":["8時30分から 9時10分まで → 9時まで <em>30分</em>、そこから <em>10分</em>","あわせて <em>40分</em>"],"ng":"時こくと 時間を まぜない。「なん分」と きかれたら 分で こたえる。"},"kakezan":{"title":"「1つ分 × いくつ分」の かけ算","why":"しきは（1つ分の 数）×（いくつ分）。「4こずつ 5はこ」なら 4×5。こたえは 同じでも、しきの じゅんばんに いみが あります。","ex":["1はこ 4こ が 5はこ → <em>4×5=20</em>","こたえ <em>20こ</em>"],"ng":"<b>5×4</b> と 書かない（1つ分が 先）。<b>4+5</b> に しない。"},"bai":{"title":"「○ばい」の もんだい","why":"「4ばい」は 4つ分と 同じ こと。だから かけ算です。6cmの 4ばい → 6×4。","ex":["<em>6×4=24</em>","こたえ <em>24cm</em>"],"ng":"<b>6+4</b> と しない。"},"kakezan_tashi":{"title":"かけ算と たし算・ひき算","why":"まず かけ算で まとまりの 数を 出します。それから ばらの 数を たしたり、食べた 数を ひいたり します。しきは 2つ。","ex":["5こ入り 3ふくろ → <em>5×3=15</em>","ばら 4こ を たして <em>15+4=19</em>"],"ng":"<b>5×(3+4)</b> の ように ばらを ふくろの 数に たさない。"},"okane":{"title":"「おつり」の もんだい","why":"おつりは「はらった お金 − ねだん」。100円で 買うなら 100 から ひきます。くり下がりに 気を つけて。","ex":["100円で 65円の えんぴつ → <em>100-65=35</em>","こたえ <em>35円</em>"],"ng":"<b>65−100</b> と 書かない。"},"hyaku":{"title":"「100が いくつ、10が いくつ」","why":"100円玉の 数は 百の位、10円玉の 数は 十の位、1円玉の 数は 一の位に なります。","ex":["100円玉 3こ、10円玉 8こ、1円玉 5こ → <em>300+80+5=385</em>","こたえ <em>385円</em>"],"ng":"こ数を そのまま <b>3+8+5=16</b> と たさない。"},"hanbun":{"title":"「半分（1/2）」の もんだい","why":"半分は、同じ 数に 2つに 分けた 1つ分。「○＋○ が もとの 数」に なる ○を さがします。","ex":["16この 半分 → <em>8+8=16</em> だから <em>8</em>","こたえ <em>8こ</em>"],"ng":"<b>16−2</b> と しない。"}};
   var UNITS = [{"id":"tashihiki","name":"たし算と ひき算","keys":["awasete","fueru","nokori","chigai","mittsu","hajime","ikutsu_tsukatta","kago","sorezore","dochira"]},{"id":"zu","name":"図を つかって かんがえる","keys":["ookii_hou","chiisai_hou","toshi"]},{"id":"narabi","name":"ならび方・数え方","keys":["nanbanme","ryougawa","mae_ushiro","aida","wa"]},{"id":"nagasa","name":"長さ","keys":["nagasa_tashi","nagasa_hiki","nagasa_chigai","m_cm_tashi","m_cm_hiki"]},{"id":"kasa","name":"かさ","keys":["kasa_tashi","kasa_hiki"]},{"id":"toki","name":"時こくと 時間","keys":["jikoku_ato","jikoku_mae","jikan"]},{"id":"kakezan","name":"かけ算","keys":["kakezan","bai","kakezan_tashi"]},{"id":"okane","name":"お金と 数","keys":["okane","hyaku","hanbun"]}];
@@ -15,6 +16,36 @@ PACKS.register('e2', 'math', function (H) {
     ['kake_gyaku', '1つ分を もとめる']
   ];
   CHOSEN_TYPES.forEach(function (c) { TYPES[c[0]] = { name: c[1], unit: 'chosen' }; TYPE_ORDER.push(c[0]); });
+  // v35: 学校の 宿題プリント（9/14・9/16・9/17・9/18）から ふやした 型
+  var ADD_TYPES = [
+    ['tokei_yomi', '時計を よむ', 'toki'],
+    ['tokei_mae', '時計を 見て ○分前', 'toki'],
+    ['tokei_ato', '時計を 見て ○時間後', 'toki'],
+    ['tokei_zure', 'おくれて いる 時計', 'toki'],
+    ['jikan_ade', 'あと なん分で ○時', 'toki'],
+    ['cm_mm', 'cmと mmの かんけい', 'nagasa'],
+    ['kufu_tashi', 'たし算の くふう', 'tashihiki'],
+    ['l_dl', 'Lと dLの かんけい', 'kasa'],
+    ['dl_ml', 'dLと mLの かんけい', 'kasa'],
+    ['kasa_box', 'dLに そろえて 計算', 'kasa'],
+    ['monosashi', 'ものさしを よむ', 'nagasa']
+  ];
+  ADD_TYPES.forEach(function (t) {
+    TYPES[t[0]] = { name: t[1], unit: t[2] };
+    TYPE_ORDER.push(t[0]);
+    for (var i = 0; i < UNITS.length; i++) if (UNITS[i].id === t[2]) UNITS[i].keys.push(t[0]);
+  });
+  LESSONS.tokei_yomi = { title: '時計を よむ', why: 'みじかい はりが「なん時」、長い はりが「なん分」。長い はりの 小さい めもりは 1分、数字の ところは 5分ずつ すすみます（1が 5分、2が 10分…）。みじかい はりは 数字と 数字の あいだに あることが 多いので、<b>すぎた ほうの 数字</b>を よみます。', ex: ['長い はりが 6 → <em>30分</em>', 'みじかい はりが 8と9の あいだ → <em>8時</em>', 'こたえ <em>8時30分</em>'], ng: 'みじかい はりが 9に 近いからと <b>9時</b>と しない。まだ 8時を すぎた ところ。', try: { gen: true } };
+  LESSONS.tokei_mae = { title: '時計を 見て「○分前」', why: 'まず 時計を よんで 時こくを 出します。それから 分を ひきます。ひけない ときは 1時間 もどして 60分 たしてから ひきます。', ex: ['時計が 10時10分、35分前', '10から 35は ひけないので <em>9時70分</em>と 考える', '<em>70-35=35</em> → こたえ <em>9時35分</em>'], ng: '時計を よみまちがえない。長い はりの 数字は ×5。', try: { gen: true } };
+  LESSONS.tokei_ato = { title: '時計を 見て「○時間はん後」', why: '「1時間はん」は <b>1時間30分</b>の こと。時間を 先に たして、そのあと 分を たします。分が 60を こえたら 1時間 くり上げます。', ex: ['時計が 10時30分、2時間はん後', '時間 → <em>10+2=12時</em>', '分 → <em>30+30=60分</em> = 1時間 くり上げ', 'こたえ <em>1時</em>'], ng: '「はん」を 50分だと しない。はんは 30分。', try: { gen: true } };
+  LESSONS.tokei_zure = { title: 'おくれて いる・すすんで いる 時計', why: '<b>おくれて いる</b> 時計は、本当の 時こくより 前を さして います。だから 正しい 時こくは <b>時計＋おくれた 分</b>。<b>すすんで いる</b> 時計は 先を さして いるので <b>時計−すすんだ 分</b>です。', ex: ['時計が 2時23分で 11分 おくれて いる', '<em>2時23分 + 11分 = 2時34分</em>', 'すすんで いる ときは <em>2時23分 − 11分 = 2時12分</em>'], ng: 'おくれて いるのに ひいて しまわない。「おくれ＝まだ 足りない → たす」と おぼえる。', try: { gen: true } };
+  LESSONS.jikan_ade = { title: '「あと なん分で ○時」', why: '1時間は 60分。いまの 分を 60から ひくと、つぎの ちょうどの 時までの 時間が 出ます。', ex: ['いま 5時10分', '<em>60-10=50</em>', 'こたえ <em>50分</em>'], ng: '「あと なん分」と きかれて 時こくを こたえない。こたえは 分の 長さ。', try: { gen: true } };
+  LESSONS.kufu_tashi = { title: 'たし算の くふう', why: 'たす じゅんばんを かえても こたえは 同じです。だから <b>さきに 10（20・30…）の まとまりを 作る</b>と、あん算で できます。かっこの ある しきは <b>かっこの 中から さきに</b> 計算します。', ex: ['8 ＋ （9 ＋ 1）', 'さきに かっこの 中 → <em>9+1=10</em>', 'のこりは そのまま → <em>8 ＋ 10</em>', 'こたえ <em>18</em>'], ng: 'ますに <b>かっこの 中の 2つの 数</b>（9 と 1）を 書かない。①は <b>かっこの 外の 数</b>、②は <b>かっこの 中を たした こたえ</b>。', try: { gen: true } };
+  LESSONS.l_dl = { title: 'Lと dLの かんけい', why: '<b>1L ＝ 10dL</b>。Lを dLに するときは ×10、dLを Lに するときは 10の まとまりが いくつ あるかを 見ます。3L5dL なら 30dLと 5dL で 35dL。', ex: [kasaChartSVG(), '<em>4L = 40dL</em>', '<em>60dL = 6L</em>', '<em>3L5dL = 35dL</em>', '<em>47dL = 4L7dL</em>'], ng: '3L5dL を <b>8dL</b>（3+5）と しない。Lは 10ばいして から たす。', try: { gen: true } };
+  LESSONS.dl_ml = { title: 'dLと mLの かんけい', why: '<b>1dL ＝ 100mL</b>、<b>1L ＝ 1000mL</b>。dLを mLに するときは ×100。mLを dLに するときは 100の まとまりが いくつ あるかを 見ます。350mL なら 300mLで 3dL、のこり 50mL。', ex: [kasaChartSVG(), '<em>7dL = 700mL</em>', '<em>1L = 1000mL</em>', '<em>500mL = 5dL</em>', '<em>350mL = 3dL50mL</em>'], ng: '1L を <b>100mL</b>と しない。1Lは 10dL なので 1000mL。', try: { gen: true } };
+  LESSONS.kasa_box = { title: 'dLに そろえて 計算する', why: 'たんいが まざって いる ときは、<b>ぜんぶ dLに そろえて</b>から 計算すると かんたんです。① まず それぞれを dLに なおす ② dLどうしで 計算する ③ こたえを LとdL に もどす。この じゅんに □を うめます。', ex: [kasaChartSVG(), '4L4dL ＋ 6dL → <em>44dL ＋ 6dL</em>', '<em>44+6=50dL</em>', '<em>50dL = 5L</em>', '6L7dL − 700mL → <em>67dL − 7dL = 60dL = 6L</em>'], ng: 'Lと dLを そのまま たさない。700mL を <b>700dL</b>と しない（100mLで 1dL なので 7dL）。', try: { gen: true } };
+  LESSONS.cm_mm = { title: 'cmと mmの かんけい', why: '<b>1cm = 10mm</b>。cmを mmに するときは ×10、mmを cmに するときは 10の まとまりが いくつ あるかを 見ます。2cm8mm なら 20mm と 8mm で 28mm。', ex: ['<em>5cm = 50mm</em>', '<em>29mm = 2cm9mm</em>', '<em>6cm8mm = 68mm</em>'], ng: '6cm8mm を <b>14mm</b>（6+8）と しない。cmは 10ばいして から たす。', try: { gen: true } };
+  LESSONS.monosashi = { title: 'ものさしを よむ', why: '大きい めもり（数字）が cm、その あいだの 小さい めもりが mm で、1cmの 中に 10こ あります。線の はしが どの めもりに あるかを 見て、cmを よんでから のこりの 小さい めもりを 数えます。', ex: ['数字の 7を すぎて 小さい めもり 5つめ', '→ <em>7cm5mm</em>'], ng: '0から はかりはじめて いるかを たしかめる。めもりの まん中の 長い 線（5mm）を 1cmと まちがえない。', try: { gen: true } };
   UNITS.push({ id: 'chosen', name: 'ちょうせん（はってん）', keys: CHOSEN_TYPES.map(function (c) { return c[0]; }) });
   var DEFAULT_WEAK = ['dochira', 'aida', 'sorezore'];   // the paper tests' misses, used until records exist
   var NAMES = ['ゆい', 'そら', 'はると', 'みお', 'りく', 'さくら', 'ゆうと', 'あおい', 'ひなた', 'けん'];
@@ -23,6 +54,132 @@ PACKS.register('e2', 'math', function (H) {
   var PAIRS = [['赤い 花', '白い 花', '本', 'さいて います', 'さいて いますか'], ['男の子', '女の子', '人', 'います', 'いますか'], ['りんご', 'みかん', 'こ', 'あります', 'ありますか'], ['赤い おはじき', '青い おはじき', 'こ', 'あります', 'ありますか'], ['絵本', 'ずかん', 'さつ', 'あります', 'ありますか'], ['白い たまご', '茶色い たまご', 'こ', 'あります', 'ありますか'], ['車', 'じてん車', 'だい', 'あります', 'ありますか'], ['星の シール', 'ハートの シール', 'まい', 'あります', 'ありますか']];
   var TAPES = [['赤い', '青い', 'テープ'], ['白い', '黄色い', 'リボン'], ['長い', 'みじかい', 'ひも'], ['青い', '赤い', 'テープ']];
   var GEN = {};
+
+  // --- たし算の くふう（学校の 計算小テスト 2-④ ⑮〜⑳ より）10の まとまりを 先に 作る ---
+  GEN.kufu_tashi = function (r) {
+    var round = ch(r, gd([10, 10, 10, 20], [10, 20, 20, 30, 40], [20, 30, 40, 50, 60, 70]));
+    var b = ri(r, 1, round - 1), c = round - b, a = ri(r, 2, gd(99 - round, 99, 99));
+    var kind = gd(ri(r, 0, 1), ri(r, 0, 2), ri(r, 0, 2)), T = a + round;
+    var B3 = function (x, y) { return boxes([{ v: x, u: '', lab: '①' }, { v: y, u: '', lab: '②' }, { v: T, u: '', lab: '③' }]); };
+    if (kind === 0) return { t: a + ' ＋ （' + b + ' ＋ ' + c + '） ＝ ① ＋ ② ＝ ③',
+      s: ['さきに かっこの 中　' + b + '+' + c + '=' + round, a + '+' + round + '=' + T], ans: B3(a, round) };
+    if (kind === 1) return { t: '（' + b + ' ＋ ' + c + '） ＋ ' + a + ' ＝ ① ＋ ② ＝ ③',
+      s: ['さきに かっこの 中　' + b + '+' + c + '=' + round, round + '+' + a + '=' + T], ans: B3(round, a) };
+    return { t: b + ' ＋ ' + a + ' ＋ ' + c + '　（' + round + 'の まとまりを さきに）＝ ① ＋ ② ＝ ③',
+      s: ['じゅんばんを かえて　' + b + '+' + c + '=' + round, round + '+' + a + '=' + T], ans: B3(round, a) };
+  };
+
+  // --- かさ の たんい（学校の 計算小テスト 2-④ より）1L=10dL / 1dL=100mL / 1L=1000mL ---
+  function kasaChartSVG() {
+    var s = '<svg viewBox="0 0 300 150" class="kasachart" role="img" aria-label="1Lと 1dLと 1mLの ひょう">';
+    s += '<text x="4" y="16" font-size="13" font-family="sans-serif" fill="#2b2620">1L を 10こに わけると 1dL</text>';
+    s += '<rect x="4" y="24" width="280" height="34" fill="#dff1fb" stroke="#2b2620" stroke-width="2"/>';
+    for (var i = 1; i < 10; i++) s += '<path d="M' + (4 + i * 28) + ' 24 v34" stroke="#2b2620" stroke-width="1.4"/>';
+    s += '<text x="18" y="46" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#2b2620">1dL</text>';
+    s += '<text x="150" y="74" font-size="12" text-anchor="middle" font-family="sans-serif" fill="#6f695d">1L ＝ 10dL</text>';
+    s += '<text x="4" y="98" font-size="13" font-family="sans-serif" fill="#2b2620">1dL を 100こに わけると 1mL</text>';
+    s += '<rect x="4" y="106" width="28" height="30" fill="#dff1fb" stroke="#2b2620" stroke-width="2"/>';
+    s += '<text x="40" y="126" font-size="13" font-family="sans-serif" fill="#2b2620">1dL ＝ 100mL　　1L ＝ 1000mL</text>';
+    return s + '</svg>';
+  }
+  GEN.l_dl = function (r) {
+    var kind = ri(r, 0, 3);
+    if (kind === 0) { var a = gd(ch(r, [1, 2, 3, 5]), ri(r, 2, 9), ri(r, 2, 40)); return P(a + 'L は なんdL ですか。', ['1L = 10dL', a + 'L = ' + (a * 10) + 'dL'], num(a * 10, 'dL')); }
+    if (kind === 1) { var b = gd(ch(r, [20, 30, 50]), ri(r, 2, 9) * 10, ri(r, 2, 40) * 10); return P(b + 'dL は なんL ですか。', ['10dLで 1L', b + 'dL = ' + (b / 10) + 'L'], num(b / 10, 'L')); }
+    if (kind === 2) { var c = ri(r, 1, gd(5, 12, 40)), d = ri(r, 1, 9); return P(c + 'L' + d + 'dL は なんdL ですか。', [c + 'L = ' + (c * 10) + 'dL', (c * 10) + '+' + d + '=' + (c * 10 + d)], num(c * 10 + d, 'dL')); }
+    var e = ri(r, 1, gd(5, 12, 40)), f = ri(r, 1, 9), v = e * 10 + f;
+    return P(v + 'dL は なんLなんdL ですか。', ['10dLで 1L', v + 'dL = ' + e + 'L' + f + 'dL'], pair(e, f, 'L', 'dL'));
+  };
+  GEN.dl_ml = function (r) {
+    var kind = ri(r, 0, 3);
+    if (kind === 0) { var a = gd(ch(r, [1, 2, 3, 5]), ri(r, 2, 9), ri(r, 2, 9)); return P(a + 'dL は なんmL ですか。', ['1dL = 100mL', a + 'dL = ' + (a * 100) + 'mL'], num(a * 100, 'mL')); }
+    if (kind === 1) { var b = gd(1, ri(r, 1, 3), ri(r, 1, 6)); return P(b + 'L は なんmL ですか。', ['1L = 10dL = 1000mL', b + 'L = ' + (b * 1000) + 'mL'], num(b * 1000, 'mL')); }
+    if (kind === 2) { var c = ri(r, 2, 9) * 100; return P(c + 'mL は なんdL ですか。', ['100mLで 1dL', c + 'mL = ' + (c / 100) + 'dL'], num(c / 100, 'dL')); }
+    var d2 = ri(r, 1, 9), e2 = gd(50, ch(r, [20, 50, 70]), ri(r, 1, 9) * 10), v2 = d2 * 100 + e2;
+    return P(v2 + 'mL は なんdLなんmL ですか。', ['100mLで 1dL', v2 + 'mL = ' + d2 + 'dL' + e2 + 'mL'], pair(d2, e2, 'dL', 'mL'));
+  };
+  function kasaTail(S, n1, n2) {   // わりきれる ときは 「◯L」だけ にする（学校の プリントと 同じ）
+    if (S % 10 === 0) return { t: ' ＝ ' + n1 + 'L', b: [{ v: S / 10, u: 'L', lab: n1 }], s: S + 'dL=' + (S / 10) + 'L' };
+    return { t: ' ＝ ' + n1 + 'L' + n2 + 'dL', b: [{ v: Math.floor(S / 10), u: 'L', lab: n1 }, { v: S % 10, u: 'dL', lab: n2 }], s: S + 'dL=' + Math.floor(S / 10) + 'L' + (S % 10) + 'dL' };
+  }
+  GEN.kasa_box = function (r) {
+    var kind = ri(r, 0, 2), top = gd(5, 9, 20);
+    if (kind === 0) {   // 4L4dL ＋ 6dL ＝ ①dL ＋ ②dL ＝ ③dL ＝ ④L⑤dL
+      var a = ri(r, 1, top), b = ri(r, 1, 9), c = ri(r, 1, 9), A = a * 10 + b, S = A + c, tl = kasaTail(S, '④', '⑤');
+      return { t: a + 'L' + b + 'dL ＋ ' + c + 'dL ＝ ①dL ＋ ②dL ＝ ③dL' + tl.t,
+        s: [a + 'L' + b + 'dL=' + A + 'dL', A + '+' + c + '=' + S, tl.s],
+        ans: boxes([{ v: A, u: 'dL', lab: '①' }, { v: c, u: 'dL', lab: '②' }, { v: S, u: 'dL', lab: '③' }].concat(tl.b)) };
+    }
+    if (kind === 1) {   // 8L6dL − 4L3dL ＝ ①dL − ②dL ＝ ③dL ＝ ④L⑤dL
+      var a2 = ri(r, 2, top), b2 = ri(r, 1, 9), c2 = ri(r, 1, a2 - 1), d2 = ri(r, 0, 9);
+      var A2 = a2 * 10 + b2, B2 = c2 * 10 + d2, S2 = A2 - B2, tl2 = kasaTail(S2, '④', '⑤');
+      return { t: a2 + 'L' + b2 + 'dL − ' + c2 + 'L' + (d2 ? d2 + 'dL' : '') + ' ＝ ①dL − ②dL ＝ ③dL' + tl2.t,
+        s: [a2 + 'L' + b2 + 'dL=' + A2 + 'dL　' + c2 + 'L' + (d2 ? d2 + 'dL' : '') + '=' + B2 + 'dL', A2 + '-' + B2 + '=' + S2, tl2.s],
+        ans: boxes([{ v: A2, u: 'dL', lab: '①' }, { v: B2, u: 'dL', lab: '②' }, { v: S2, u: 'dL', lab: '③' }].concat(tl2.b)) };
+    }
+    var a3 = ri(r, 2, top), b3 = ri(r, 1, 9), ml = ri(r, 1, Math.min(9, b3 + 5)) * 100;   // 6L7dL − 700mL
+    var A3 = a3 * 10 + b3, B3 = ml / 100, S3 = A3 - B3, tl3 = kasaTail(S3, '④', '⑤');
+    return { t: a3 + 'L' + b3 + 'dL − ' + ml + 'mL ＝ ①dL − ②dL ＝ ③dL' + tl3.t,
+      s: [a3 + 'L' + b3 + 'dL=' + A3 + 'dL　' + ml + 'mL=' + B3 + 'dL', A3 + '-' + B3 + '=' + S3, tl3.s],
+      ans: boxes([{ v: A3, u: 'dL', lab: '①' }, { v: B3, u: 'dL', lab: '②' }, { v: S3, u: 'dL', lab: '③' }].concat(tl3.b)) };
+  };
+
+  // --- 時計（学校の 宿題プリント 9/14・時計プリント より） ---
+  GEN.tokei_yomi = function (r) {
+    var h = ri(r, 1, 12), m = gd(ch(r, TMIN5), ri(r, 0, 59), ri(r, 0, 59));
+    var q = qpic('この 時計の 時こくは なん時なん分ですか。', clockSVG(h, m));
+    q.s = ['みじかい はり → ' + h + '時　長い はり → ' + m + '分']; q.ans = pair(h, m, '時', '分');
+    return q;
+  };
+  GEN.tokei_mae = function (r) {
+    var back = ch(r, gd([10, 15, 20, 30], [25, 30, 40, 45], [35, 40, 50, 55]));
+    var h = ri(r, 1, 12), m = gd(ch(r, TMIN5), ch(r, TMIN5), ri(r, 0, 59)), t = tmod(h, -back + m);
+    var txt = 'この 時計の 時こくを よんで、その ' + back + '分前の 時こくを こたえましょう。';
+    var q = qpic(txt, clockSVG(h, m));
+    q.s = ['いまは ' + tm(h, m), tm(h, m) + ' の ' + back + '分前 = ' + tmt(t)]; q.ans = pair(t.h, t.m, '時', '分');
+    return q;
+  };
+  GEN.tokei_ato = function (r) {
+    var add = ch(r, gd([60, 90, 120], [90, 120, 150], [105, 135, 165]));
+    var lab = add % 60 === 0 ? (add / 60) + '時間' : add % 60 === 30 ? Math.floor(add / 60) + '時間はん' : Math.floor(add / 60) + '時間' + (add % 60) + '分';
+    var h = ri(r, 1, 12), m = gd(ch(r, TMIN5), ch(r, TMIN5), ri(r, 0, 59)), t = tmod(h, m + add);
+    var txt = 'この 時計の 時こくを よんで、その ' + lab + '後の 時こくを こたえましょう。';
+    var q = qpic(txt, clockSVG(h, m));
+    q.s = ['いまは ' + tm(h, m), tm(h, m) + ' の ' + lab + '後 = ' + tmt(t)]; q.ans = pair(t.h, t.m, '時', '分');
+    return q;
+  };
+  GEN.tokei_zure = function (r) {
+    var d = ch(r, gd([5, 10, 11, 15], [7, 12, 13, 18], [14, 17, 23, 26])), slow = r() < 0.5;
+    var h = ri(r, 1, 12), m = gd(ch(r, TMIN5), ri(r, 0, 59), ri(r, 0, 59)), t = tmod(h, slow ? m + d : m - d);
+    var txt = 'この 時計は ' + d + '分 ' + (slow ? 'おくれて' : 'すすんで') + ' います。正しい 時こくは なん時なん分ですか。';
+    var q = qpic(txt, clockSVG(h, m));
+    q.s = ['時計は ' + tm(h, m), (slow ? 'おくれて いるので ' + d + '分 たす' : 'すすんで いるので ' + d + '分 ひく') + ' → ' + tmt(t)];
+    q.ans = pair(t.h, t.m, '時', '分');
+    return q;
+  };
+  GEN.jikan_ade = function (r) {
+    var h = ri(r, 1, 11), m = ch(r, gd(TMIN5.slice(1), TMIN5.slice(1), [7, 13, 22, 38, 47, 53])), mins = 60 - m;
+    var txt = 'いま ' + tm(h, m) + 'です。あと なん分で ' + tm(h + 1 > 12 ? 1 : h + 1, 0) + 'に なりますか。';
+    var q = qpic(txt, clockSVG(h, m));
+    q.s = ['1時間は 60分', '60 - ' + m + ' = ' + mins]; q.ans = num(mins, '分');
+    return q;
+  };
+
+  // --- 長さ（学校の 宿題プリント 9/16・9/17・作図プリント より） ---
+  GEN.cm_mm = function (r) {
+    var kind = ri(r, 0, 2), cm = ri(r, 1, gd(9, 15, 19)), mm = ri(r, 1, 9);
+    if (kind === 0) return P(cm + 'cm は なんmm ですか。', ['1cm = 10mm', cm + 'cm = ' + (cm * 10) + 'mm'], num(cm * 10, 'mm'));
+    if (kind === 1) return P((cm * 10 + mm) + 'mm は なんcmなんmm ですか。', ['10mmで 1cm', (cm * 10 + mm) + 'mm = ' + cm + 'cm' + mm + 'mm'], pair(cm, mm, 'cm', 'mm'));
+    return P(cm + 'cm' + mm + 'mm は なんmm ですか。', [cm + 'cm = ' + (cm * 10) + 'mm', (cm * 10) + '+' + mm + '=' + (cm * 10 + mm)], num(cm * 10 + mm, 'mm'));
+  };
+  GEN.monosashi = function (r) {
+    var cm = ri(r, 1, gd(9, 12, 12)), mm = gd(ch(r, [0, 5]), ri(r, 0, 9), ri(r, 0, 9)), L = cm * 10 + mm;
+    var txt = 'ものさしで はかりました。この 線の 長さは なんcmなんmm ですか。';
+    var q = qpic(txt, rulerSVG(L));
+    q.s = ['大きい めもり ' + cm + 'つで ' + cm + 'cm' + (mm ? '、小さい めもり ' + mm + 'つで ' + mm + 'mm' : ''), 'こたえ ' + cm + 'cm' + (mm ? mm + 'mm' : '')];
+    q.ans = pair(cm, mm, 'cm', 'mm');
+    return q;
+  };
 
   // --- たし算と ひき算 ---
   GEN.awasete = function (r) {
@@ -290,5 +447,5 @@ PACKS.register('e2', 'math', function (H) {
     kakezan: '1つ分×いくつ分', bai: '○倍', kakezan_tashi: 'かけ算してから足す・引く',
     okane: 'おつり', hyaku: '100円玉○こ・10円玉△こで何円', hanbun: '半分（1/2）'
   };
-  return { name: 'さんすう', label: '2年　文しょうだい', types: TYPES, units: UNITS, order: TYPE_ORDER, gen: GEN, lessons: LESSONS, school: SCHOOL, defaultWeak: DEFAULT_WEAK, hints: HINTS };
+  return { name: 'さんすう', label: '2年　文しょうだい', kuku: true, kotsu: true, types: TYPES, units: UNITS, order: TYPE_ORDER, gen: GEN, lessons: LESSONS, school: SCHOOL, defaultWeak: DEFAULT_WEAK, hints: HINTS };
 });

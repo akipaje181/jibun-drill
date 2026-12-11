@@ -38,6 +38,16 @@
 - **カード（card）** item: `{ id, q, a, opts:[], note, mode:'choice'|'input'|'self' }`。1カテゴリー = 1型（`u_<unit>`）。カードごとの正誤は `_types['card_<id>']` に別で記録し、まちがえたカードほど出やすい（同じ5問内では重複を避ける）。4たくの候補が足りないときは同じカテゴリーの他の答えから補う。
 - まとめて入れる（1行1問 `問題, 答え, 候補1｜候補2, かいせつ`。タブ区切りも可）。書き出し／読み込み（JSON、共有シートかクリップボード）。
 
+## すずドリルの 新しい版を 取りこむ（v10 = すずドリル v45 相当）
+じぶんドリルは すずドリル v26 から 分かれた。すずドリルが 進んだら、**3者マージ**で 取りこむ（2026-12-11 に v26→v45 を この方法で 取りこんだ）。
+1. `base` = 前回 取りこんだ すずドリルの index.html（`git show <コミット>:index.html`。今回の 取りこみ先は v45 = `c4ac78c`）、`ours` = じぶんドリルの index.html、`theirs` = すずドリルの 最新 index.html。
+2. `git merge-file -p ours base theirs > merged.html` → 衝突（今回 29か所）を 解く。方針: データ（TYPES/GEN/LESSONS/CGEN/KANJI/SCHOOL/HINTS）と テストの 写真読み取りは **ours**、それ以外の 新機能は **theirs** を 入れて `T()`・`cute()`・`packLabel()` を かぶせる。
+3. 小2の 中身は `packs/e2/*.js` を すずドリルから 作りなおす（TYPES〜HINTS を 切り出し、`GD` を `H.lv()` に）。生成器が 使う 部品は `H`（`boxes TMIN5 tmod tmt clockSVG rulerSVG qpic`）で 渡す。
+4. すず固有の ものを 一般向けに: しゅじんこうの 名前は `kidName()`、`heroOn()` は `cute()` のときだけ、絵の すず（`suzuImg`）は しゅじんこうが 女の子の ときだけ（ドリまるの ときは ドリまるの SVG、キャラなしの 学年は 出さない）、`suzu.*` の 保存キーは `pkey()`、ヘルプの「すずさん」向けの 記事は 外す。
+5. 学年に よって 出す もの: 九九 `PACK_MATH.kuku`、おぼえかたカード `PACK_MATH.kotsu`、あいぼう・きせかえ・起動の 声かけは `cute()`。中身の ない 学年（型も 自作も ない）で どの 画面も 落ちない ことを 確かめる。
+6. `node tools/verify.js e2 math 400` ほか、小2・中1・空の 学年で 全タイルを 開く → `sw.js` の VERSION と CORE（img・packs の 一覧）を 直して push。
+- ローカルで 見る ときは、ログイン画面で 止まらない よう `config.js` を 空に、`sw.js` を 何もしない ものに さしかえて 配信する（`.claude/launch.json` の `jibun-test`）。
+
 ## 学年を足す・型を足す
 1. `packs/<学年>/math.js` を作り `PACKS.register` する（既存の e2 を雛形に）。`index.html` の `<script src>` と `sw.js` の CORE に追加。
 2. `node tools/verify.js <学年> math 400` を通す（式の検算・負の答え・答えと最後の式の一致・単位の桁）。

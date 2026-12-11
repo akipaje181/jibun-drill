@@ -1,4 +1,4 @@
-// じぶんドリル: 小2 けいさん 1まい（全60回のコース。四谷大塚リーダードリル風）
+// じぶんドリル: 小2 けいさん 1まい（全60回のコース）
 PACKS.register('e2', 'calc', function (H) {
   var ri = H.ri, ch = H.ch, num = H.num, pair = H.pair;
   function CP(t, s, ans) { return { t: t, s: s, ans: ans, pad: 'calc' }; }
@@ -27,6 +27,24 @@ PACKS.register('e2', 'calc', function (H) {
       C2 -= sm;
       return CP(big + 'cm' + bm + 'mm − ' + sm + 'cm' + smm + 'mm ＝', ['mm ' + bm + '-' + smm, 'cm ' + big + '-' + sm], pair(C2, M2, 'cm', 'mm'));
     },
+    c_cmmm: function (r) {
+      var k = ri(r, 0, 2), cm = ri(r, 1, 15), mm = ri(r, 1, 9);
+      if (k === 0) return CP(cm + 'cm ＝', ['1cm=10mm', cm + 'cm=' + (cm * 10) + 'mm'], num(cm * 10, 'mm'));
+      if (k === 1) return CP((cm * 10 + mm) + 'mm ＝', [(cm * 10 + mm) + 'mm=' + cm + 'cm' + mm + 'mm'], pair(cm, mm, 'cm', 'mm'));
+      return CP(cm + 'cm' + mm + 'mm ＝', [cm + 'cm=' + (cm * 10) + 'mm', (cm * 10) + '+' + mm + '=' + (cm * 10 + mm)], num(cm * 10 + mm, 'mm'));
+    },
+    c_kufu: function (r) {
+      var round = ch(r, [10, 10, 20, 30]), b = ri(r, 1, round - 1), c = round - b, a = ri(r, 2, 99 - round);
+      return r() < 0.5 ? CP(a + ' ＋ （' + b + ' ＋ ' + c + '） ＝', [b + '+' + c + '=' + round, a + '+' + round + '=' + (a + round)], num(a + round, ''))
+        : CP('（' + b + ' ＋ ' + c + '） ＋ ' + a + ' ＝', [b + '+' + c + '=' + round, round + '+' + a + '=' + (a + round)], num(a + round, ''));
+    },
+    c_ldl: function (r) {
+      var k = ri(r, 0, 3);
+      if (k === 0) { var a = ri(r, 2, 9); return CP(a + 'L ＝', ['1L=10dL'], num(a * 10, 'dL')); }
+      if (k === 1) { var b = ri(r, 2, 9); return CP(b + 'dL ＝', ['1dL=100mL'], num(b * 100, 'mL')); }
+      if (k === 2) { var c = ri(r, 1, 9), d = ri(r, 1, 9); return CP(c + 'L' + d + 'dL ＝', [(c * 10) + '+' + d], num(c * 10 + d, 'dL')); }
+      var e = ri(r, 1, 9), f = ri(r, 1, 9); return CP((e * 10 + f) + 'dL ＝', ['10dLで 1L'], pair(e, f, 'L', 'dL'));
+    },
     c_kasa: function (r) {
       var l1 = ri(r, 1, 6), d1 = ri(r, 1, 9), l2 = ri(r, 1, 4), d2 = ri(r, 1, 9);
       if (r() < 0.5) { var dd = d1 + d2, L = l1 + l2 + (dd >= 10 ? 1 : 0), D = dd % 10; return CP(l1 + 'L' + d1 + 'dL ＋ ' + l2 + 'L' + d2 + 'dL ＝', ['dL ' + d1 + '+' + d2 + '=' + dd, 'L ' + l1 + '+' + l2 + '=' + (l1 + l2)], pair(L, D, 'L', 'dL')); }
@@ -37,14 +55,14 @@ PACKS.register('e2', 'calc', function (H) {
   };
   var COURSE = [
     [8, ['c_tashi2', 'c_hiki2'], '2けたの たしざん・ひきざん（ひっさん）'],
-    [14, ['c_mittsu', 'c_tashi2', 'c_hiki2'], '3つの 数の 計算'],
+    [14, ['c_mittsu', 'c_kufu', 'c_tashi2', 'c_hiki2'], '3つの 数の 計算・たし算の くふう'],
     [20, ['c_tashi3', 'c_hiki3'], '100より 大きい 数の たしひき'],
     [26, ['c_kuku_a'], '九九（2・3・4・5の だん）'],
     [32, ['c_kuku_b'], '九九（6・7・8・9・1の だん）'],
     [38, ['c_kuku_mix', 'c_bai'], '九九 ぜんぶ・○ばい'],
     [44, ['c_hissan3'], '3けたの ひっさん'],
     [50, ['c_box_tashi', 'c_box_hiki', 'c_box_kake'], '□を もとめる（先どり）'],
-    [56, ['c_len', 'c_kasa'], '長さ・かさの 計算'],
+    [56, ['c_len', 'c_cmmm', 'c_kasa', 'c_ldl'], '長さ・かさの 計算・たんい'],
     [60, ['c_tashi2', 'c_hiki2', 'c_kuku_mix', 'c_box_kake', 'c_tashi3'], 'まとめ']
   ];
   var KAI_MAX = 60;

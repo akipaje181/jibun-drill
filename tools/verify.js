@@ -14,6 +14,12 @@ var H = { lv: function () { return GD; }, gd: function (a, b, c) { return GD >= 
   pk: function (opts, pick, v, u, tail) { return { k: 'pick', opts: opts, pick: pick, v: v, u: u, tail: tail || '多い' }; },
   P: function (t, s, ans) { return { t: t, s: s, ans: ans }; }, tm: function (h, m) { return h + '時' + (m ? m + '分' : ''); }, rng: rng, esc: function (t) { return String(t); }, shuffle: function (a) { return a; } };
 if (subject !== 'math' && fs.existsSync(path.join(__dirname, '..', 'packs', grade, 'math.js'))) require(path.join(__dirname, '..', 'packs', grade, 'math.js'));
+H.boxes = function (arr) { return { k: 'boxes', b: arr }; };
+H.TMIN5 = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+H.tmod = function (h, m) { var t = ((h * 60 + m) % 720 + 720) % 720, hh = Math.floor(t / 60); return { h: hh === 0 ? 12 : hh, m: t % 60 }; };
+H.tmt = function (t) { return H.tm(t.h, t.m); };
+H.clockSVG = function () { return '<svg></svg>'; }; H.rulerSVG = function () { return '<svg></svg>'; };
+H.qpic = function (txt, pic) { var q = { t: txt }; q.html = '<span class="qq">' + txt + '</span>' + pic; return q; };
 var pack = PACKS.get(grade, subject, H);
 var gens = pack.gen, keys = Object.keys(gens), bad = 0, total = 0;
 function evalSide(s) {   // "6+6+3" / "2×3+4" → 数（+ - × のみ）。読めなければ null
@@ -42,6 +48,7 @@ keys.forEach(function (k) {
         else if (p.ans.k === 'dec' && (typeof p.ans.v !== 'number' || !isFinite(p.ans.v))) err = 'bad dec ' + p.ans.v;
         else if (p.ans.k === 'expr' && (typeof p.ans.v !== 'string' || !p.ans.v.trim() || /NaN|undefined|\+-|--|\+\+/.test(p.ans.v))) err = 'bad expr ' + p.ans.v;
         else if (p.ans.k === 'pair' && (p.ans.a < 0 || p.ans.b < 0 || (PAIR_MAX[p.ans.u2] !== undefined && p.ans.b > PAIR_MAX[p.ans.u2]))) err = 'bad pair ' + p.ans.a + p.ans.u1 + p.ans.b + p.ans.u2;
+        else if (p.ans.k === 'boxes' && (!p.ans.b || !p.ans.b.length || p.ans.b.some(function (f) { return typeof f.v !== 'number' || f.v < 0 || f.v !== Math.round(f.v); }))) err = 'bad boxes';
         else if (p.ans.k === 'pick' && (p.ans.opts.indexOf(p.ans.pick) < 0 || p.ans.v <= 0)) err = 'bad pick';
         else if (/NaN|undefined/.test(p.t + JSON.stringify(p.ans) + (p.s || []).join())) err = 'NaN/undefined in text';
         else if (p.s && p.s.length) {

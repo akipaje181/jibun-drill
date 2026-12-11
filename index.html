@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="じぶんドリル">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="preload" as="image" href="./img/splash.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@400;500;700&family=Klee+One:wght@400;600&display=swap">
@@ -22,12 +23,6 @@
   body{margin:0}
   [hidden]{display:none !important}
   img{max-width:100%}
-  /* 起動画面（ひらいた すぐ あとの 白い 画面を なくす） */
-  #splash{position:fixed; inset:0; z-index:200; display:grid; place-items:center; background:var(--ground); transition:opacity .45s ease}
-  #splash img{width:min(82vw,520px); height:auto; animation:spPop .55s cubic-bezier(.2,1.4,.5,1)}
-  #splash.out{opacity:0; pointer-events:none}
-  @keyframes spPop{from{transform:scale(.88)} to{transform:none}}   /* opacity は 動かさない（アニメが 止まると 絵が 消えるため） */
-  @media (prefers-reduced-motion: reduce){ #splash img{animation:none} }
   :root{
     --paper:#ffffff; --ground:#f2eee4;
     --ink:#23211d; --ink-soft:#6f695d; --ink-faint:#9c9587;
@@ -94,6 +89,15 @@
   .tabs.inpage .tab[aria-pressed="true"]{color:#fff; opacity:1}
 
   /* ---------- home ---------- */
+  .gres .buddy{display:flex; align-items:center; gap:10px; width:100%; background:var(--ground); border-radius:12px; padding:8px 12px; margin-top:4px}
+  .gres .buddy .bface .char{width:46px; height:46px; display:block}
+  .gres .buddy .btxt b{font-family:var(--f-round); font-size:15px; display:block}
+  .gres .buddy .btxt small{font-size:12px; color:var(--ink-soft)}
+  .cday .cstar{position:absolute; top:2px; right:4px; font-size:11px; color:#c9a227}
+  .nowcard{background:var(--paper); border:2px solid var(--shu); border-radius:16px; padding:14px 16px 16px; margin:16px 0 0; text-align:center}
+  .nowcard .nowlead{font-family:var(--f-round); font-size:14px; color:var(--ink-soft); margin-bottom:10px}
+  .nowcard .nowgo{width:100%; font-size:19px; padding:16px 12px; margin:0}
+  .nowcard .nowsub{display:inline-block; margin-top:10px; font-size:14.5px}
   .hello{font-family:var(--f-round); font-size:15px; color:var(--ink-soft); margin:18px 0 12px}
   .hello b{color:var(--ink); font-size:17px}
   .tiles{display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:12px}
@@ -136,6 +140,19 @@
     font-family:var(--f-round); font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; line-height:1;
   }
   .q-t{font-family:var(--f-round); font-size:16.5px; line-height:1.85; line-break:strict; flex:1; margin:0}
+  .clockp{display:block; width:154px; height:154px; margin:10px 0 2px}
+  .kasachart{display:block; width:100%; max-width:320px; height:auto; margin:6px 0}
+  .rulerp{display:block; width:100%; max-width:420px; height:auto; margin:10px 0 2px}
+  .q-t .qq{display:block}
+  .psheet .clockp{width:30mm; height:30mm; margin:1.5mm 0}
+  .psheet .rulerp{width:78mm; margin:1.5mm 0}
+  .q.star{border-color:#c9a227; border-width:2px}
+  .bxs{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center}
+  .bx{display:inline-flex; align-items:center; gap:4px}
+  .bx i{font-style:normal; font-family:var(--f-round); font-size:15px; color:var(--shu-ink); font-weight:700}
+  .bx .num{width:74px}
+  @media (max-width:560px){ .bx .num{width:62px} }
+  .startag{position:absolute; top:-10px; right:58px; font-family:var(--f-round); font-size:11.5px; font-weight:700; color:#a8851f; background:var(--paper); border-radius:6px; padding:0 7px}
   .q-type{position:absolute; top:-9px; left:14px; font-size:11px; color:var(--ink-soft); background:var(--paper); padding:0 6px; border-radius:6px}
   .row{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:13px 0 0 39px}
   .row .lbl{font-family:var(--f-round); font-size:15px; color:var(--ink-soft); flex:none}
@@ -182,9 +199,51 @@
   /* ---------- marking ---------- */
   .q.ok{border-color:var(--ok-ink)}
   .q.ng{border-color:var(--shu); background:var(--shu-wash)}
-  .mark{position:absolute; top:10px; right:12px; font-size:34px; line-height:1; font-weight:700}
-  .mark.o{width:32px; height:32px; border:4px solid var(--ok-ink); border-radius:50%; top:12px}
-  .mark.x{color:var(--shu-ink)}
+  .mark{position:absolute; top:8px; right:10px; width:42px; height:42px}
+  .mark svg{display:block; width:100%; height:100%}
+  .mark.o circle{animation:drawO .38s ease-out}
+  @keyframes drawO{from{stroke-dashoffset:104} to{stroke-dashoffset:0}}
+  .mark.x path{animation:drawX .3s ease-out}
+  @keyframes drawX{from{opacity:0; transform:scale(.6); transform-origin:center} to{opacity:1; transform:scale(1)}}
+  .combo{margin:10px 0 0 39px; font-family:var(--f-round); font-size:13.5px; color:var(--shu-ink); font-weight:700}
+  /* 絵の すず（9ポーズ）。きせかえは うつらない ので、一瞬 出る ところと ホームの 上だけに つかう */
+  .spose{display:block; margin:0 auto; width:auto; height:118px}
+  svg.spose{aspect-ratio:1/1}
+  .nowcard .spose{height:116px; margin-bottom:-2px}
+  .fixhd .spose{height:78px; margin:0 auto 2px}
+  .gres .spose{height:100px; margin:8px auto 0}
+  .cheer .spose{height:min(30vh,230px); animation:cheerPop .55s cubic-bezier(.2,1.4,.5,1)}
+  .top .sface{height:30px; width:auto; margin-right:-4px; flex:0 0 auto}
+  .rankb{height:34px; width:auto; vertical-align:-9px; margin-right:6px}
+  .gbig .rankb{height:46px; vertical-align:-12px}
+  .fxwrap{position:relative; display:grid; place-items:center; width:100%; margin-top:6px}
+  .fxwrap::before{content:''; position:absolute; inset:0; background:url(./img/fx-medal.webp) center/contain no-repeat; opacity:.95}
+  .fxwrap .spose{position:relative; z-index:1; height:118px}
+  .gres .fxband{display:block; width:100%; height:54px; background:url(./img/fx-levelup.webp) center/cover no-repeat; border-radius:8px; order:-1}
+  @media (max-width:560px){ .spose{height:98px} .nowcard .spose{height:100px} }
+  @media (prefers-reduced-motion: reduce){ .cheer .spose{animation:none} }
+  /* 起動画面（ひらいた すぐ あと の 白い 画面を なくす） */
+  #splash{position:fixed; inset:0; z-index:200; display:grid; place-items:center; background:var(--ground); transition:opacity .45s ease}
+  #splash img{width:min(84vw,520px); height:auto; animation:spPop .55s cubic-bezier(.2,1.4,.5,1)}
+  #splash.out{opacity:0; pointer-events:none}
+  @keyframes spPop{from{transform:scale(.86)} to{transform:none}}   /* opacity は 動かさない（アニメが 止まると 絵が 消えるため） */
+  @media (prefers-reduced-motion: reduce){ #splash img{animation:none} }
+  .cheer{position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; overflow:hidden; transition:opacity .4s}
+  .cheer.out{opacity:0}
+  .cheer::before{content:''; position:absolute; inset:0; background:var(--ground); opacity:.84}   /* すずと 飾りが 読めるように、うしろを そっと かくす */
+  .cheer .cmsg{position:relative; display:grid; place-items:center; width:min(94vw,520px); aspect-ratio:1/1; max-height:56vh}
+  .cheer .cframe{position:absolute; inset:0}
+  .cheer .cframe img{width:100%; height:100%; object-fit:contain; animation:cheerPop .5s cubic-bezier(.2,1.4,.5,1)}
+  .cheer .cmsgin{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center}
+  .cheer .cwho{margin-top:-3vh; position:relative; z-index:2}
+  .cheer b, .cheer span{position:relative; z-index:1}
+  .cheer b{font-family:var(--f-round); font-size:44px; color:var(--shu); background:var(--paper); border:4px solid var(--shu); border-radius:22px; padding:14px 30px; box-shadow:0 10px 34px rgba(0,0,0,.22); animation:cheerPop .5s cubic-bezier(.2,1.4,.5,1)}
+  .cheer span{margin-top:12px; font-family:var(--f-round); font-size:17px; color:var(--ink); background:var(--paper); border-radius:999px; padding:6px 16px; box-shadow:0 4px 14px rgba(0,0,0,.14)}
+  @keyframes cheerPop{from{transform:scale(.5) rotate(-6deg); opacity:0} to{transform:scale(1) rotate(0); opacity:1}}
+  @media (max-width:560px){ .cheer b{font-size:34px; padding:12px 22px} }
+  .kktime.flash b{animation:goldFlash .7s ease-out 2}
+  @keyframes goldFlash{0%,100%{color:inherit} 40%{color:#e6a100; text-shadow:0 0 12px rgba(230,161,0,.6)}}
+  .bar button:disabled{opacity:.5}
   .q.graded .num, .q.graded .opt{pointer-events:none}
   .q.ng .num, .q.ng .opt{border-color:var(--shu); opacity:.75}
   .fix{margin:12px 0 0 39px; padding:11px 13px; border-radius:9px; background:var(--paper); border:1px dashed var(--shu); font-family:var(--f-round); font-size:15px; line-height:1.8}
@@ -301,6 +360,17 @@
   .psheet .ln.ans .rule{border-bottom-width:1.4pt; border-bottom-color:#9c9587}
   .psheet .hs{grid-column:2; grid-row:1 / 3; border:1pt dashed #cfc8b8; position:relative; min-height:34mm; padding:3.4mm 2mm 2mm}
   .psheet .hs span{position:absolute; top:.8mm; left:1.6mm; font-family:var(--f-round); font-size:8pt; color:#9c9587}
+  .psheet .kkg{display:grid; grid-template-columns:repeat(3, 1fr); gap:2.6mm 7mm; margin-top:5mm}
+  .psheet .kkg .c{display:flex; align-items:baseline; gap:2mm; font-family:var(--f-round); font-size:13pt; font-variant-numeric:tabular-nums}
+  .psheet .kkg .c .n{font-size:8.5pt; color:#c0392f; font-weight:700; width:6mm; flex:none}
+  .psheet .kkg .c .t{white-space:nowrap}
+  .psheet .kkg .c .r{flex:1; border-bottom:1pt solid #9c9587; min-height:8mm; min-width:12mm}
+  .psheet .kkg .c .a{flex:1; color:#c0392f; font-weight:700; border-bottom:1pt dotted #e7e1d3}
+  .psheet .kkg.c4{grid-template-columns:repeat(4, 1fr); gap:2.2mm 5mm}
+  .psheet .kkg.c4 .c{font-size:11.5pt}
+  .psheet .kkg.c4 .c .n{width:5mm; font-size:8pt}
+  .psheet .kkg.c4 .c .r{min-width:9mm; min-height:7.4mm}
+  .psheet .kkg .c{break-inside:avoid; page-break-inside:avoid}
   .psheet .akey{display:grid; grid-template-columns:1fr 1fr; gap:6mm 8mm; margin-top:6mm}
   .psheet .ak{border:.9pt solid #e7e1d3}
   .psheet > .ak{margin-top:6mm}
@@ -356,27 +426,6 @@
   .gres.up{background:linear-gradient(135deg, var(--shu-wash), var(--paper)); border-color:var(--shu); position:relative; overflow:hidden}
   .gres.up .gx{color:var(--shu-ink); font-size:20px}
   .confetti{position:absolute; top:-10px; width:8px; height:12px; border-radius:2px; opacity:.9; animation:fall 1.8s ease-in forwards}
-  /* ぜんぶ○・ぜんぶ なおせた の お祝い */
-  .cheer{position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; overflow:hidden; transition:opacity .4s}
-  .cheer.out{opacity:0}
-  .cheer::before{content:''; position:absolute; inset:0; background:var(--ground); opacity:.84}   /* うしろを そっと かくして 読みやすく */
-  .cheer .confetti{animation:fallBig 2s ease-in forwards}
-  @keyframes fallBig{to{transform:translateY(100vh) rotate(320deg); opacity:0}}
-  .cheer .cmsg{position:relative; display:grid; place-items:center; width:min(94vw,520px); aspect-ratio:1/1; max-height:56vh}
-  .cheer .cframe{position:absolute; inset:0}
-  .cheer .cframe img{width:100%; height:100%; object-fit:contain; animation:cheerPop .5s cubic-bezier(.2,1.4,.5,1)}
-  .cheer .cmsgin{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center}
-  .cheer .cwho{margin-top:-3vh; position:relative; z-index:2}
-  .cheer .cwho .char{width:min(30vh,210px); height:min(30vh,210px); animation:cheerPop .55s cubic-bezier(.2,1.4,.5,1)}
-  .cheer b, .cheer span{position:relative; z-index:1}
-  .cheer b{font-family:var(--f-round); font-size:44px; color:var(--shu); background:var(--paper); border:4px solid var(--shu); border-radius:22px; padding:14px 30px; box-shadow:0 10px 34px rgba(0,0,0,.22); animation:cheerPop .5s cubic-bezier(.2,1.4,.5,1)}
-  .cheer span{margin-top:12px; font-family:var(--f-round); font-size:17px; color:var(--ink); background:var(--paper); border-radius:999px; padding:6px 16px; box-shadow:0 4px 14px rgba(0,0,0,.14)}
-  @keyframes cheerPop{from{transform:scale(.5) rotate(-6deg); opacity:0} to{transform:scale(1) rotate(0); opacity:1}}
-  @media (max-width:560px){ .cheer b{font-size:34px; padding:12px 22px} }
-  .gres .fxband{display:block; width:100%; height:54px; background:url(./img/fx-levelup.webp) center/cover no-repeat; border-radius:8px; order:-1}
-  .fxwrap{position:relative; display:grid; place-items:center; width:100%; margin-top:6px}
-  .fxwrap::before{content:''; position:absolute; inset:0; background:url(./img/fx-medal.webp) center/contain no-repeat; opacity:.95}
-  .fxwrap .char{position:relative; z-index:1; width:118px; height:118px}
   @keyframes fall{to{transform:translateY(140px) rotate(300deg); opacity:0}}
   .toast{position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:40; background:var(--ink); color:var(--paper); font-family:var(--f-round); font-size:15px; padding:10px 18px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25); max-width:90vw}
 
@@ -389,6 +438,25 @@
   .swatches{display:flex; gap:10px; flex-wrap:wrap}
   .sw{width:40px; height:40px; border-radius:50%; border:3px solid transparent; padding:0}
   .sw[aria-pressed="true"]{border-color:var(--ink)}
+  .dressup{display:grid; grid-template-columns:160px 1fr; gap:16px; align-items:start}
+  .dressup .dprev{text-align:center}
+  .dressup .dprev .char{width:160px; height:160px}
+  .dressup .dprev b{display:block; font-family:var(--f-round); font-size:18px}
+  .dressup .dprev small{color:var(--ink-soft); font-size:12px}
+  .dressup h4{font-family:var(--f-round); font-size:14px; margin:14px 0 6px}
+  .dressup h4:first-child{margin-top:0}
+  .dwhot{font-family:var(--f-round); font-size:14px; font-weight:700; margin:0 0 6px}
+  .dwho{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 12px; margin:0 0 8px; border-bottom:1px dashed var(--rule)}
+  .dwho .dw{flex:none; width:78px; border:1.5px solid var(--rule); border-radius:12px; background:var(--paper); padding:4px 2px 6px; font-family:var(--f-round); font-size:11.5px; line-height:1.3; color:var(--ink)}
+  .dwho .dw[aria-pressed="true"]{border-color:var(--shu); background:var(--shu-wash); font-weight:700}
+  .dwho .dw .char{width:56px; height:56px; display:block; margin:0 auto 2px}
+  .dwho .dw span{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .dressup .dtabs{flex-wrap:wrap; gap:6px; margin:0 0 4px}
+  .dressup .dname{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; margin-top:10px}
+  .dressup .dname label{font-size:12px; color:var(--ink-soft); width:100%}
+  .dressup .dname input{width:110px; height:38px; font:inherit; font-family:var(--f-round); font-size:16px; text-align:center; border:1.5px solid var(--field-line); border-radius:10px; background:var(--field); color:var(--ink)}
+  @media (max-width:560px){ .dressup{grid-template-columns:1fr} }
+  .gtags .badge svg{width:34px; height:34px; vertical-align:middle; margin:-6px 4px -6px -4px}
   .accs{display:grid; grid-template-columns:repeat(auto-fill, minmax(120px,1fr)); gap:8px}
   .acc{border:1.5px solid var(--rule); border-radius:12px; padding:10px 8px; text-align:center; background:var(--paper); font-family:var(--f-round); font-size:14px; color:var(--ink)}
   .acc[aria-pressed="true"]{border-color:var(--shu); background:var(--shu-wash)}
@@ -406,9 +474,6 @@
   .medal .ic.pic{background:none; border:0; width:62px; height:62px}      /* 絵の メダルは それ自体に ふちが ある */
   .medal .ic.pic img{width:100%; height:100%; display:block}
   .badge .mic{width:20px; height:20px; vertical-align:-5px; margin-right:2px}
-  .rankb{height:34px; width:auto; vertical-align:-9px; margin-right:6px}
-  .omikuji .opic{flex:0 0 auto; margin-right:2px}
-  .omikuji .opic img{display:block; width:52px; height:52px}
   .medal.lock{opacity:.75}
   .streak{font-family:var(--f-round); font-size:15px; margin:4px 0 0}
   .streak b{color:var(--shu-ink); font-size:20px}
@@ -487,6 +552,8 @@
   .ohayo{min-height:48px; padding:6px 20px; border-radius:999px; background:var(--shu); color:#fff; border:0; font-family:var(--f-round); font-size:17px; font-weight:700; flex:none; box-shadow:0 3px 0 var(--shu-ink)}
   .ohayo:active{transform:translateY(2px); box-shadow:none}
   .omikuji{display:flex; gap:6px 14px; align-items:center; flex-wrap:wrap; margin:10px 0 2px; padding:8px 12px; border-radius:12px; background:var(--shu-wash); font-family:var(--f-round); font-size:14px}
+  .omikuji .opic{flex:0 0 auto; margin-right:2px}
+  .omikuji .opic img{display:block; width:52px; height:52px}
   .omikuji b.luck{font-size:24px; color:var(--shu-ink); margin-left:4px}
   .omikuji .dot{display:inline-block; width:14px; height:14px; border-radius:50%; vertical-align:-2px; margin-right:4px; border:1px solid rgba(0,0,0,.15)}
   .omikuji .fl{width:100%; color:var(--ink-soft); font-size:13px}
@@ -580,7 +647,7 @@
   .calgrid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px}
   .cwd{text-align:center; font-family:var(--f-round); font-size:11.5px; color:var(--ink-soft); padding:2px 0}
   .cwd.sat{color:#4d8fd6} .cwd.sun{color:var(--shu-ink)}
-  .cday{min-height:58px; padding:3px 2px; border:1.5px solid var(--rule); border-radius:10px; background:var(--paper); color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:2px}
+  .cday{position:relative; min-height:58px; padding:3px 2px; border:1.5px solid var(--rule); border-radius:10px; background:var(--paper); color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:2px}
   .cday b{font-family:var(--f-round); font-size:13px; font-weight:700; line-height:1.1}
   .cday.out{opacity:.3}
   .cday.today{border-color:var(--shu); border-width:2.5px}
@@ -665,6 +732,73 @@
   .gbig .char{animation:dbreath 3.6s ease-in-out infinite}
   @keyframes dblink{0%,91%,100%{transform:scaleY(1)} 94.5%{transform:scaleY(.12)}}
   @keyframes dbreath{0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-4px) scale(1.015)}}
+
+  /* テストを よみとる（3つの 方法） */
+  .ways{display:grid; gap:8px; margin:10px 0 4px}
+  .way{border:1.5px solid var(--rule); border-radius:14px; padding:12px 14px; background:var(--paper)}
+  .way.on{border-color:var(--a3); background:var(--a3w)}
+  .way > b{font-family:var(--f-round); font-size:15.5px; display:block; margin-bottom:2px}
+  .way li b, .way small b{font-family:inherit; font-size:inherit; display:inline; margin:0}
+  .way small{display:block; font-size:12.5px; color:var(--ink-soft); line-height:1.6}
+  .way .actions{margin-top:8px}
+  .setup{list-style:none; padding:0; margin:6px 0 4px; counter-reset:st}
+  .setup li{position:relative; padding:4px 0 4px 34px; font-size:14px; line-height:1.6; counter-increment:st}
+  .setup li::before{content:counter(st); position:absolute; left:0; top:5px; width:24px; height:24px; border-radius:50%; background:var(--a1w); color:var(--a1); font-family:var(--f-round); font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center}
+  .nrow{display:flex; align-items:center; gap:10px; margin:6px 0 2px}
+  .nrow b{font-family:var(--f-round); font-size:20px; min-width:48px; text-align:center}
+
+  /* きょうの にっき・ルーティン・サイン */
+  .dcard{margin:8px 0 2px; padding:12px 14px 12px; border-radius:16px; background:var(--paper); border:1.5px solid var(--rule)}
+  .rstrip{display:flex; gap:6px; margin:6px 0 10px}
+  .rstep{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 2px; border-radius:12px; border:1.5px dashed var(--rule); font-family:var(--f-round); font-size:11.5px; color:var(--ink-faint); white-space:nowrap}
+  .rstep i{font-style:normal; font-size:18px; filter:grayscale(1); opacity:.45}
+  .rstep.on{border-style:solid; border-color:var(--a3); background:var(--a3w); color:var(--ink)}
+  .rstep.on i{filter:none; opacity:1}
+  .drow{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 8px; font-family:var(--f-round); font-size:14px; color:var(--ink-soft)}
+  .dtext{width:100%; font:inherit; font-family:var(--f-round); font-size:16px; line-height:1.6; border:1.5px solid var(--field-line); border-radius:10px; padding:10px 12px; background:var(--field); color:var(--ink); resize:none; margin:2px 0 6px}
+  .dsaved{font-family:var(--f-round); font-size:16px; line-height:1.6; padding:10px 12px; border-radius:10px; background:var(--a3w); margin:2px 0 8px; display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap}
+  .dsaved > span{flex:1; min-width:0; white-space:pre-wrap}
+  .presets{display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 6px}
+  .signwrap{border:1.5px dashed var(--field-line); border-radius:10px; background:var(--field); width:262px; max-width:100%; overflow:hidden}
+  .signcv{display:block; touch-action:none}
+  .signbox{width:200px; max-width:100%; color:var(--ink)}
+  .signbox svg{width:100%; height:auto; display:block}
+  .pnote{padding:8px 12px; border-radius:10px; background:var(--a1w); font-family:var(--f-round); margin:2px 0 4px}
+  .pnote p{margin:0 0 4px}
+  .dview{margin:6px 0; font-family:var(--f-round); font-size:14.5px; line-height:1.7}
+  .dview p{margin:0 0 4px}
+
+  /* えらびなおす・さいしょから／くく */
+  /* おぼえかたカード（コツ） */
+  .kotsu{margin:10px 0 0 39px; padding:11px 13px; border-radius:11px; background:var(--a2w); border:1.5px solid var(--a2); font-family:var(--f-round); line-height:1.75}
+  .kotsu .kb{display:block; font-size:11.5px; font-family:var(--f-kaku); color:var(--a2); letter-spacing:.06em}
+  .kotsu .kb em{font-style:normal; background:var(--a2); color:#fff; border-radius:99px; padding:1px 7px; margin-left:6px; font-size:10.5px; font-weight:700}
+  .kotsu .kb i{font-style:normal; margin-left:6px; color:var(--ink-faint)}
+  .kotsu b{display:block; font-size:16.5px; margin:3px 0 3px}
+  .kotsu p{margin:0; font-size:15px}
+  .kotsu small{display:block; margin-top:5px; font-size:12.5px; color:var(--ink-soft); font-family:var(--f-kaku)}
+  .kzlist .kotsu{margin:0 0 10px}
+  .kstar{margin:10px 0 0 39px; font-family:var(--f-kaku); font-size:13px; color:var(--ok-ink)}
+  .kzlock{color:var(--ink-faint); font-size:13px; background:var(--rule-soft); border-radius:9px; padding:9px 12px; margin:0 0 10px}
+  .setnav{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px}
+  .kdans{display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin:8px 0 10px}
+  .kdan{min-height:56px; border:1.5px solid var(--rule); border-radius:12px; background:var(--paper); font-family:var(--f-round); font-size:18px; font-weight:700; color:var(--ink)}
+  .kdan[aria-pressed="true"]{background:var(--shu); border-color:var(--shu); color:#fff}
+  .kdan.all{grid-column:span 5; font-size:15px; min-height:46px}
+  .kkopt{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:4px 0 10px; font-family:var(--f-round); font-size:14px; color:var(--ink-soft)}
+  .kktbl{display:grid; grid-template-columns:repeat(10, 1fr); gap:3px; margin:8px 0}
+  .kkc{aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:7px; font-family:var(--f-round); font-size:13px; background:var(--field); color:var(--ink); border:1px solid var(--rule-soft); padding:0}
+  .kkc.h{background:var(--rule-soft); font-weight:700; color:var(--ink-soft)}
+  .kkc.rowh{background:var(--shu-wash); color:var(--shu-ink); font-weight:700; border-color:var(--shu)}
+  .kkc.ok{background:var(--a3w); border-color:var(--a3); color:var(--ink)}
+  .kkc.some{background:#fff3d6}
+  .kkc.ng{background:var(--a1w); border-color:var(--a1)}
+  .kkread{columns:3; column-gap:14px; font-family:var(--f-round); font-size:14.5px; line-height:1.9; margin:6px 0 0}
+  .kkread div{break-inside:avoid}
+  .kkread b{color:var(--shu-ink); margin-right:6px}
+  .kktime{font-family:var(--f-round); font-size:15px; margin:6px 0 10px; padding:8px 12px; border-radius:10px; background:var(--a2w)}
+  .kktime b{font-size:20px; color:var(--a2)}
+  @media (max-width:560px){ .kkread{columns:2} .kkc{font-size:11px} }
   @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
   /* ---------- forms: つくる・はじめに・答えの種類 ---------- */
   .fm{display:block; margin:10px 0}
@@ -705,6 +839,7 @@
 
 <div class="top"><div class="wrap">
   <button type="button" class="back" id="back" hidden>‹ ホーム</button>
+  <img class="sface" id="sface" src="./img/suzu-face.webp" alt="" width="437" height="420" hidden>
   <h1 id="ttl">じぶんドリル</h1>
   <button type="button" class="helpb" id="helpBtn" aria-label="つかいかた">？</button>
   <div class="tabs" id="tabs" hidden></div>
@@ -766,6 +901,14 @@
     </div>
   </section>
 
+  <section id="v-kuku" hidden>
+    <div class="wrap">
+      <div id="kkintro"></div>
+      <div id="kkresult"></div>
+      <div id="kkqs"></div>
+    </div>
+  </section>
+
   <section id="v-keisan" hidden>
     <div class="wrap">
       <div id="cintro"></div>
@@ -792,6 +935,10 @@
 
   <section id="v-make" hidden>
     <div class="wrap" id="make"></div>
+  </section>
+
+  <section id="v-kotsu" hidden>
+    <div class="wrap"><div id="ktz"></div></div>
   </section>
 
   <section id="v-lessons" hidden>
@@ -840,15 +987,15 @@
 
   // ---------- ことばの 調子（tone）: kana = ひらがな 分かち書き（小1〜3）／ normal = ふつうの 書き方（小4〜中3） ----------
   var TX = {
-    kana: { home: 'ホーム', grow: 'マイルーム', scan: 'テストの けっかを 入れる', kanji: 'かんじ', daily: 'きょうの 5問', keisan: 'けいさん 1まい', solve: 'テストの プリント', weak: 'にがてを とく', cal: 'カレンダー', lessons: 'せんせいの ワンポイント', records: 'きろく', print: 'いんさつ', help: 'つかいかた', make: 'じぶんで つくる', setup: 'はじめに', account: 'おうちの人の アカウント',
+    kana: { home: 'ホーム', grow: 'マイルーム', scan: 'テストの けっかを 入れる', kanji: 'かんじ', daily: 'きょうの 5問', keisan: 'けいさん 1まい', solve: 'テストの プリント', weak: 'にがてを とく', cal: 'カレンダー', lessons: 'せんせいの ワンポイント', records: 'きろく', print: 'いんさつ', help: 'つかいかた', make: 'じぶんで つくる', setup: 'はじめに', account: 'おうちの人の アカウント', kuku: 'くく（九九）', kotsu: 'おぼえかたカード', d_kuku: 'だんを えらんで れんしゅう。□さがし・タイム・ひょう', d_kotsu: 'まちがえた ところの おぼえる コツ',
       ans: 'こたえ', ans_num: 'こたえ（数字で）', shiki: 'しき', pad_shiki: '（しき）', pad_hissan: '（ひっさん）', pad_hissan_zu: '（ひっさん・図）', pad_free: '（手書き）', eraser: 'けしゴム', thin: 'ほそい', mid: 'ふつう', thick: 'ふとい',
       finger: '指で かく', finger_end: 'おわり', finger_on: '指で かけます。おわったら「おわり」', finger_off: 'ペンで かく・指は スクロール', clear_all: 'ぜんぶ けす', self_ok: '○ あっていた', self_ng: '✗ ちがった', see_ans: 'こたえを 見る', after_write: '書いたら', difficulty: 'むずかしさ',
       grade_btn: 'まるつけ', again: 'もういちど', next5: 'つぎの 5問 →', start5: '5問 スタート', another5: 'べつの 5問 →', fix_n: 'まちがえた {n}問を なおす', go_next: 'つぎへ すすむ',
       perfect: 'ぜんもん せいかい！ よくできました。', blank: 'まだ 入れて いない ところが あるよ。', close: 'おしい！ まちがえた {n}問を なおそう。ぜんぶ なおせたら つぎに すすめるよ。', low: '✗の しきを 見て、かんがえ方を たしかめよう。まちがえた {n}問を なおそう。',
       which_unit: 'どの たんげんを やる？', hello_q: 'きょうは どれから やる？', g1: 'まいにち やること', g2: 'テストの ために', g3: '見る・つかう',
       d_daily: 'たんげんを えらんで、まいかい ちがう 5問', d_keisan: 'まいにち 1まい 10問（ぜんぶで {n}回）', d_scan: 'けっかを 入れると、その子用の プリントが できる', d_solve: 'テストから 作った プリント（{n}セット）', d_weak: 'にがてな 型から 5問（どれかは ひみつ）', d_make: 'カードや 穴あき問題を 作る（おうちの人）',
-      d_cal: 'テストの よてい・やった日', d_grow: 'ドリまる・なかま・もくひょう', d_grow2: 'レベル・もくひょう・せってい', d_records: 'せいかいりつ・にがて', d_lessons: '{n}の 型の かんがえ方', d_print: '紙の プリントを 作る・PDF', d_help: 'この アプリの せつめい' },
-    normal: { home: 'ホーム', grow: 'マイページ', scan: 'テストの結果を入れる', kanji: '漢字', daily: '今日の5問', keisan: '計算1枚', solve: 'テストのプリント', weak: '苦手を解く', cal: 'カレンダー', lessons: '先生のワンポイント', records: '記録', print: '印刷', help: '使い方', make: '自分で作る', setup: 'はじめに', account: '保護者アカウント',
+      d_cal: 'テストの よてい・やった日', d_grow: 'きせかえ・なかま・もくひょう', d_grow2: 'レベル・もくひょう・せってい', d_records: 'せいかいりつ・にがて', d_lessons: '{n}の 型の かんがえ方', d_print: '紙の プリントを 作る・PDF', d_help: 'この アプリの せつめい' },
+    normal: { home: 'ホーム', grow: 'マイページ', scan: 'テストの結果を入れる', kanji: '漢字', daily: '今日の5問', keisan: '計算1枚', solve: 'テストのプリント', weak: '苦手を解く', cal: 'カレンダー', lessons: '先生のワンポイント', records: '記録', print: '印刷', help: '使い方', make: '自分で作る', setup: 'はじめに', account: '保護者アカウント', kuku: '九九', kotsu: '覚え方カード', d_kuku: '段を選んで練習。□探し・タイム・表', d_kotsu: '間違えたところの覚えるコツ',
       ans: '答え', ans_num: '答え（数字で）', shiki: '式', pad_shiki: '（式）', pad_hissan: '（計算）', pad_hissan_zu: '（計算・図）', pad_free: '（手書き）', eraser: '消しゴム', thin: '細い', mid: 'ふつう', thick: '太い',
       finger: '指で書く', finger_end: '終わり', finger_on: '指で書けます。終わったら「終わり」', finger_off: 'ペンで書く・指はスクロール', clear_all: '全部消す', self_ok: '○ 合っていた', self_ng: '✗ 違った', see_ans: '答えを見る', after_write: '書いたら', difficulty: '難しさ',
       grade_btn: '採点', again: 'もう一度', next5: '次の5問 →', start5: '5問スタート', another5: '別の5問 →', fix_n: '間違えた{n}問を直す', go_next: '次へ進む',
@@ -892,15 +1039,50 @@
   function step5(r, a, b) { return 5 * ri(r, Math.ceil(a / 5), Math.floor(b / 5)); }
   function num(v, u) { return { k: 'n', v: v, u: u }; }
   function pair(a, b, u1, u2) { return { k: 'pair', a: a, b: b, u1: u1, u2: u2 }; }
+  function boxes(arr) { return { k: 'boxes', b: arr }; }   // ①②③…と じゅんに うめる
   function pk(opts, pick, v, u, tail) { return { k: 'pick', opts: opts, pick: pick, v: v, u: u, tail: tail || '多い' }; }
   function P(t, s, ans) { return { t: t, s: s, ans: ans }; }
   function tm(h, m) { return h + '時' + (m ? m + '分' : ''); }
+  var TMIN5 = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+  function tmod(h, m) { var t = ((h * 60 + m) % 720 + 720) % 720, hh = Math.floor(t / 60); return { h: hh === 0 ? 12 : hh, m: t % 60 }; }
+  function tmt(t) { return tm(t.h, t.m); }
+  function clockSVG(h, m) {   // アナログ時計の え（h 1〜12, m 0〜59）
+    var cx = 65, cy = 65, s = '<svg class="clockp" viewBox="0 0 130 130" role="img" aria-label="時計の え">';
+    s += '<circle cx="65" cy="65" r="60" fill="#fffdf7" stroke="#2b2620" stroke-width="3"/>';
+    for (var i = 0; i < 60; i++) {
+      var a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 47 : 51;
+      s += '<path d="M' + (cx + r1 * Math.sin(a)).toFixed(1) + ' ' + (cy - r1 * Math.cos(a)).toFixed(1) + ' L' + (cx + 56 * Math.sin(a)).toFixed(1) + ' ' + (cy - 56 * Math.cos(a)).toFixed(1) + '" stroke="#2b2620" stroke-width="' + (big ? 2.4 : 1) + '"/>';
+    }
+    for (var n = 1; n <= 12; n++) {
+      var an = n * 30 * Math.PI / 180;
+      s += '<text x="' + (cx + 39 * Math.sin(an)).toFixed(1) + '" y="' + (cy - 39 * Math.cos(an) + 4.6).toFixed(1) + '" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#2b2620">' + n + '</text>';
+    }
+    var ha = ((h % 12) + m / 60) * 30 * Math.PI / 180, ma = m * 6 * Math.PI / 180;
+    s += '<path d="M65 65 L' + (cx + 30 * Math.sin(ha)).toFixed(1) + ' ' + (cy - 30 * Math.cos(ha)).toFixed(1) + '" stroke="#2b2620" stroke-width="5" stroke-linecap="round"/>';
+    s += '<path d="M65 65 L' + (cx + 45 * Math.sin(ma)).toFixed(1) + ' ' + (cy - 45 * Math.cos(ma)).toFixed(1) + '" stroke="#2b2620" stroke-width="3" stroke-linecap="round"/>';
+    return s + '<circle cx="65" cy="65" r="3.5" fill="#2b2620"/></svg>';
+  }
+  function rulerSVG(mm) {   // ものさし（線の 長さに あわせて めもりを 大きく する）
+    var cmMax = Math.min(13, Math.max(4, Math.ceil(mm / 10) + 2)), x0 = 14, px = 268 / (cmMax * 10), W = 292;
+    var s = '<svg class="rulerp" viewBox="0 0 ' + W + ' 92" role="img" aria-label="ものさしと 線">';
+    s += '<path d="M' + x0 + ' 28 H' + (x0 + mm * px).toFixed(1) + '" stroke="#c0392f" stroke-width="5"/>';
+    s += '<path d="M' + x0 + ' 19 v18 M' + (x0 + mm * px).toFixed(1) + ' 19 v18" stroke="#c0392f" stroke-width="2"/>';
+    s += '<rect x="10" y="46" width="276" height="36" rx="2" fill="#fffdf7" stroke="#2b2620" stroke-width="2"/>';
+    for (var i = 0; i <= cmMax * 10; i++) {
+      var x = (x0 + i * px).toFixed(1), big = i % 10 === 0, mid = i % 5 === 0;
+      s += '<path d="M' + x + ' 46 v' + (big ? 16 : mid ? 11 : 7) + '" stroke="#2b2620" stroke-width="' + (big ? 1.8 : 1) + '"/>';
+      if (big) s += '<text x="' + x + '" y="78" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#2b2620">' + (i / 10) + '</text>';
+    }
+    return s + '</svg>';
+  }
+  function qpic(txt, pic) { var q = { t: txt }; q.html = '<span class="qq">' + txt + '</span>' + pic; return q; }
   // ---------- もんだいの むずかしさ（型ごとに 自動で 上がる） ----------
   // GD 0=きほん / 1=すこし むずかしい / 2=もっと むずかしい。makeProblem が その型の 記録から きめる
   var GD = 0;
   function gd(a, b, c) { return GD >= 2 && c !== undefined ? c : GD >= 1 && b !== undefined ? b : a; }
   var GEN = {};
-  var H = { lv: function () { return GD; }, gd: gd, ri: ri, ch: ch, step5: step5, num: num, pair: pair, pk: pk, P: P, tm: tm, rng: rng, esc: function (t) { return esc(t); }, shuffle: shuffle };
+  var H = { lv: function () { return GD; }, gd: gd, ri: ri, ch: ch, step5: step5, num: num, pair: pair, pk: pk, P: P, tm: tm, rng: rng, esc: function (t) { return esc(t); }, shuffle: shuffle,
+    boxes: boxes, TMIN5: TMIN5, tmod: tmod, tmt: tmt, clockSVG: clockSVG, rulerSVG: rulerSVG, qpic: qpic };
   function typeLv(key) {   // その型の 記録から むずかしさを きめる（マスター＝すこし むずかしい）
     var g = recs._types[key] || { ok: 0, ng: 0 }, n = g.ok + g.ng, rate = n ? g.ok / n : 0;
     if (n >= 12 && rate >= 0.9) return 2;
@@ -912,6 +1094,9 @@
     if (GEN[key]) { GD = typeLv(key); var p = GEN[key](r), g0 = GD; GD = 0; return { q: p, key: key, sub: p.sub || null, gd: g0, ref: 'gen/' + key + '/' + Math.floor(r() * 1e9) }; }
     var pool = POOL[key] || []; var it = pool[Math.floor(r() * pool.length)];
     return { q: it.q, key: key, ref: it.ref };
+  }
+  function fullSet(keys, n, r) {   // 型が 少ない 単元（かさ＝2型）でも n問 そろえる
+    return makeSet(keys, n, r, Math.max(2, Math.ceil(n / Math.max(1, (keys || []).length))));
   }
   function makeSet(keys, n, r, maxPer) {
     r = r || R; maxPer = maxPer || 2;
@@ -1196,6 +1381,16 @@
       f1.dataset.f = 'a'; f2.dataset.f = 'b';
       row.appendChild(f1); row.appendChild(el('span', 'unit', a.u1));
       row.appendChild(f2); row.appendChild(el('span', 'unit', a.u2));
+    } else if (a.k === 'boxes') {
+      var bx = el('div', 'bxs');
+      a.b.forEach(function (f, i) {
+        var w = el('span', 'bx');
+        w.appendChild(el('i', null, f.lab));
+        var nf = numField(''); nf.dataset.f = 'b' + i;
+        w.appendChild(nf); w.appendChild(el('span', 'unit', f.u));
+        bx.appendChild(w);
+      });
+      row.appendChild(bx);
     } else if (a.k === 'pick') {
       var box = el('div', 'opts');
       a.opts.forEach(function (o) { optBtn(box, item, o); });
@@ -1304,6 +1499,11 @@
     var a = item.q.ans, card = item.card;
     if (a.k === 'choice') return item.pick ? item.pick === a.pick : null;
     if (a.k === 'self') return item.pick === 'ok' ? true : item.pick === 'ng' ? false : null;
+    if (a.k === 'boxes') {
+      var got = a.b.map(function (f, i) { return val(card, 'b' + i); });
+      if (got.every(function (v) { return v === null; })) return null;
+      return got.every(function (v, i) { return v === a.b[i].v; });
+    }
     if (a.k === 'pair') {
       var x = val(card, 'a'), y = val(card, 'b');
       if (x === null) return null;
@@ -1332,6 +1532,7 @@
   function answerText(a) {
     if (a.k === 'choice') return a.pick;
     if (a.k === 'self') return a.answer;
+    if (a.k === 'boxes') return a.b.map(function (f) { return f.lab + ' ' + f.v + f.u; }).join('　');
     if (a.k === 'pair') return a.a + a.u1 + (a.b ? a.b + a.u2 : '');
     if (a.k === 'pick') return a.pick + 'が ' + a.v + a.u + ' ' + (a.tail || '多い');
     if (a.k === 'frac') return (a.d === 1 ? String(a.n) : (Math.abs(a.n) >= a.d ? (a.n < 0 ? '-' : '') + Math.floor(Math.abs(a.n) / a.d) + 'と' + (Math.abs(a.n) % a.d) + '/' + a.d : a.n + '/' + a.d)) + (a.u || '');
@@ -1521,7 +1722,8 @@
 
   // ---------- problem cards ----------
   function makeCard(item, idx, padKey, showType) {
-    var card = el('div', 'q' + (item.q.pad === 'calc' ? ' calc' : '')), q = item.q;
+    var card = el('div', 'q' + (item.q.pad === 'calc' || item.q.big ? ' calc' : '') + (item.star ? ' star' : '')), q = item.q;
+    if (item.star) card.appendChild(el('span', 'startag', '☆ きょうだけ'));
     var hd = el('div', 'q-hd');
     hd.appendChild(el('span', 'q-n', MARKS[idx] || String(idx + 1)));
     hd.appendChild(q.html ? html('p', 'q-t', q.html) : el('p', 'q-t', q.t));
@@ -1531,12 +1733,24 @@
     item.card = card; item.pick = null; item.graded = false;
     return card;
   }
-  function decorate(item, ok) {
+  var MARK_O = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16.5" fill="none" stroke="var(--shu)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="104" stroke-dashoffset="0" transform="rotate(-24 22 22)"/></svg>';
+  var MARK_X = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M12 12 L32 32 M32 12 L12 32" fill="none" stroke="var(--shu-ink)" stroke-width="3.2" stroke-linecap="round"/></svg>';
+  function decorateState(item, ok) {   // 記録に かかわる ぶん。まるつけと 同時に 同期で 走らせる（save より 前）
+    if (ok) { item.kstar = !!(game && kotsuStar(item.key)); if (item.kstar) kotsuHit++; return; }
+    item.kz = game ? kotsuWrong(item.key) : null;   // まちがえた ところの「おぼえかた」
+    if (item.kz && item.kz.isNew) kotsuNew.push(item.kz);
+  }
+  function decorate(item, ok) { decorateState(item, ok); decoratePaint(item, ok, 0); }   // ワンポイントの「ためして みよう」用（すぐ 出す）
+  function decoratePaint(item, ok, combo) {
     var card = item.card, q = item.q;
     card.classList.add('graded', ok ? 'ok' : 'ng');
     if (TYPES[item.key]) card.appendChild(el('span', 'q-type', TYPES[item.key].name + (item.gd ? '　' + T('difficulty') + ' Lv.' + (item.gd + 1) : '')));   // 型の名前は まるつけの後にだけ 見せる
-    card.appendChild(el('span', 'mark ' + (ok ? 'o' : 'x'), ok ? '' : '✗'));
-    if (ok) return;
+    card.appendChild(html('span', 'mark ' + (ok ? 'o' : 'x'), ok ? MARK_O : MARK_X));
+    if (ok) {
+      if (item.kstar) card.appendChild(el('div', 'kstar', '⭐ おぼえかたカードの コツ、きいたね！'));
+      if (combo >= 2) card.appendChild(el('div', 'combo', combo + 'もん つづけて ○'));
+      return;
+    }
     var fix = el('div', 'fix');
     fix.appendChild(el('span', 'k', T('ans')));
     fix.appendChild(el('span', 'a', answerText(q.ans)));
@@ -1548,10 +1762,57 @@
     }
     if (TYPES[item.key] && LESSONS[item.key] && !TYPES[item.key].custom) fix.appendChild(btn('linkbtn shu go', '→ ' + T('lessons') + '「' + TYPES[item.key].name + '」', function () { openLesson(item.key); }));
     card.appendChild(fix);
+    if (item.kz) card.appendChild(kotsuCardEl(item.kz));
+  }
+
+  // ---------- まるつけの 演出（朱ペンで 1問ずつ ○を 描く） ----------
+  var markT = [], markSkip = null;
+  function clearMarks() { markT.forEach(clearTimeout); markT = []; if (markSkip) { document.removeEventListener('pointerdown', markSkip, true); markSkip = null; } }
+  function animateMarks(o, seq, onEnd) {
+    clearMarks();
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    var n = o.items.length, step = reduce ? 0 : Math.min(220, Math.round(1300 / Math.max(1, n)));
+    var paint = function (k, silent) {
+      var it = o.items[k]; if (!it || it.painted) return;
+      it.painted = true; decoratePaint(it, it.ok, seq[k]);
+      if (it.ok && !silent) chime('o' + Math.min(seq[k], 5));
+    };
+    var finish = function () {
+      clearMarks();
+      for (var k = 0; k < n; k++) paint(k, true);
+      $('btnMain').disabled = false; o.animating = false;
+      onEnd();
+    };
+    if (!step) { finish(); return; }
+    o.animating = true; $('btnMain').disabled = true;
+    if (o.items[0] && o.items[0].card) { try { o.items[0].card.scrollIntoView({ block: 'start' }); } catch (e) {} }
+    markSkip = function () { finish(); };   // まちがって 待たされないように、画面を タップしたら ぜんぶ 出す
+    document.addEventListener('pointerdown', markSkip, true);
+    for (var i = 0; i < n; i++) (function (k) { markT.push(setTimeout(function () { paint(k); }, k * step)); })(i);
+    markT.push(setTimeout(finish, n * step + 80));
+  }
+  function cheerOverlay(main, sub, pose) {   // ぜんぶ○・ぜんぶ なおせた の お祝い
+    var w = el('div', 'cheer'), msg = el('div', 'cmsg'), inn = el('div', 'cmsgin');
+    msg.appendChild(html('i', 'cframe', '<img src="./img/cheer-frame.webp" alt="">'));
+    inn.appendChild(el('b', null, main));
+    if (sub) inn.appendChild(el('span', null, sub));
+    msg.appendChild(inn); w.appendChild(msg);
+    w.appendChild(html('div', 'cwho', suzuImg(pose || 'cheer')));
+    for (var i = 0; i < 20; i++) {
+      var c = el('i', 'confetti');
+      c.style.left = (3 + Math.random() * 94) + '%'; c.style.background = COLORS[i % COLORS.length];
+      c.style.animationDelay = (Math.random() * .5) + 's'; c.style.animationDuration = (1.3 + Math.random() * .8) + 's';
+      w.appendChild(c);
+    }
+    document.body.appendChild(w);
+    setTimeout(function () { w.classList.add('out'); }, 1050);
+    setTimeout(function () { if (w.parentNode) w.remove(); }, 1600);
   }
 
   // ---------- set runner (sheet mode / weak mode) ----------
   var cur = null;
+  function leftCount(o) { var n = 0; o.items.forEach(function (it) { if (judgeItem(it) === null) n++; }); return n; }   // 空いている 数だけ（あって いるかは 見ない）
+  function markLabel(o) { var n = leftCount(o); return n ? T('grade_btn') + '（あと ' + n + (tone() === 'kana' ? 'もん' : '問') + '）' : T('grade_btn'); }
   function setBar(mainText, again, againText) {
     $('btnMain').textContent = mainText;
     $('btnAgain').hidden = !again;
@@ -1561,9 +1822,21 @@
     livePads.length = 0; fingerPad = null;
     o.box.innerHTML = ''; if (o.result) o.result.innerHTML = '';
     o.graded = false;
+    if (o.back || o.again) {   // えらびなおす／さいしょから（まちがえて えらんだ ときの 出口）
+      var nav = el('div', 'setnav');
+      if (o.back) nav.appendChild(btn('tool', '← えらびなおす', function () { if (confirm('えらびなおしますか？（いま 書いた ものは きえます）')) { cur = null; o.back(); window.scrollTo(0, 0); } }));
+      if (o.again) nav.appendChild(btn('tool', '↻ さいしょから', function () { if (confirm('さいしょから やりなおしますか？（書いた ものは きえます）')) { o.again(); window.scrollTo(0, 0); } }));
+      o.box.appendChild(nav);
+    }
     o.items.forEach(function (it, i) { o.box.appendChild(makeCard(it, i, o.mode + '/' + o.tag + '/' + i, o.mode !== 'sheet')); });
     cur = o;
-    setBar(T('grade_btn'), false);
+    if (!o.box.__barBound) {   // 1つの はこに 1回だけ（セットを 作りなおしても ふえない）
+      o.box.__barBound = 1;
+      var upd = function () { if (cur && !cur.graded && cur.box === o.box) setBar(markLabel(cur), false); };
+      o.box.addEventListener('input', upd);
+      o.box.addEventListener('click', upd);
+    }
+    setBar(markLabel(o), false);
     $('bar').hidden = false;
   }
   // まちがえた もんだいだけを もう一度（記録には ひびかせない。ぜんぶ なおせたら つぎへ）
@@ -1571,7 +1844,7 @@
     var wrongItems = o.items.filter(function (it) { return !it.ok; });
     if (!wrongItems.length) { o.next(); return; }
     var round = (o.fixRound || 0) + 1;
-    var items = wrongItems.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref }; });
+    var items = wrongItems.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref, star: it.star }; });
     startSet({
       view: o.view, mode: o.mode, unit: o.unit, keys: o.keys, kai: o.kai, test: o.test, sheet: o.sheet,
       items: items, box: o.box, result: o.result, tag: o.tag + '/f' + round,
@@ -1579,6 +1852,7 @@
       nextLabel: o.nextLabel, next: o.next, again: o.again
     });
     var hd = el('div', 'fixhd');
+    hd.appendChild(html('div', null, suzuImg('think')));
     hd.appendChild(el('b', null, 'なおし　' + items.length + '問'));
     hd.appendChild(el('span', null, round === 1 ? 'まちがえた ところだけ もう一度。ぜんぶ なおせたら つぎに すすめるよ。' : round + '回目の なおし。ゆっくりで だいじょうぶ。'));
     o.box.insertBefore(hd, o.box.firstChild);
@@ -1586,32 +1860,45 @@
   }
   function gradeSet() {
     if (fingerPad) fingerPad.off();
+    audioWake();   // 音は タップの 中で 目ざめさせる（あとの setTimeout では 目ざめない）
     var o = cur, score = 0, blank = 0, wrong = [];
+    kotsuNew = []; kotsuHit = 0;
+    var seq = [], combo = 0;
     o.items.forEach(function (it) {
       var v = judgeItem(it), ok = v === true;
       it.graded = true; it.answered = v !== null; it.ok = ok;
       if (v === null) blank++;
       if (ok) score++; else wrong.push(it.key);
-      decorate(it, ok); if (!o.fixing) { bump(it.key, ok); if (it.sub) bump(it.sub, ok); }
+      decorateState(it, ok); if (!o.fixing) { bump(it.key, ok); if (it.sub) bump(it.sub, ok); }
+      combo = ok ? combo + 1 : 0; seq.push(combo);
     });
+    var allOk = score === o.items.length;
+    var endAnim = function (ev, cheerMain, cheerSub, sound) {
+      animateMarks(o, seq, function () {
+        if (sound) chime(sound);
+        if (cheerMain) cheerOverlay(cheerMain, cheerSub);
+        if (ev && (ev.up || (ev.badges && ev.badges.length) || (ev.mates && ev.mates.length))) setTimeout(function () { chime(ev.up ? 'up' : 'badge'); }, cheerMain ? 620 : 120);
+        window.scrollTo(0, 0);
+      });
+    };
     var now = new Date().toISOString();
     if (o.fixing) {   // なおしの ラウンド: 記録・まい数には かぞえず、なおせた ぶんだけ ポイント
-      var ev = score ? gameEvent(score * XP.fix, { lines: [['なおせた ' + score + '問', score * XP.fix]] }) : null;
+      var ev = score ? gameEvent(score * XP.fix, { quiet: true, lines: [['なおせた ' + score + '問', score * XP.fix]] }) : null;
       save();
       var fres = el('div', 'score fix' + (score === o.items.length ? ' all' : ''));
       var fbig = el('div', 'big', String(score)); fbig.appendChild(el('i', null, ' / ' + o.items.length));
       fres.appendChild(fbig);
-      fres.appendChild(el('div', 'msg', score === o.items.length ? 'ぜんぶ なおせた！ よく がんばったね。' : 'あと ' + (o.items.length - score) + '問。しきを 見て、もういちど。'));
+      fres.appendChild(el('div', 'msg', allOk ? 'ぜんぶ なおせた！ ここが いちばん すごいよ。' : 'あと ' + (o.items.length - score) + '問。しきを 見て、もういちど。'));
       o.result.appendChild(fres);
-      if (ev) o.result.appendChild(gameResultPanel(ev));
+      if (ev) o.result.appendChild(gameResultPanel(ev, { score: score, total: o.items.length }));
       o.graded = true;
-      if (score === o.items.length) { chime('all'); cheerOverlay('ぜんぶ なおせた！', 'よく がんばったね'); o.mainAction = null; o.againAction = null; setBar(o.nextLabel(), false); }
+      if (score === o.items.length) { o.mainAction = null; o.againAction = null; setBar(o.nextLabel(), false); }
       else {
         o.mainAction = function () { startFix(o); };
         o.againAction = function () { o.next(); };
         setBar(T('fix_n', o.items.length - score), o.fixRound >= 2, T('go_next'));
       }
-      window.scrollTo(0, 0);
+      endAnim(ev, allOk ? 'ぜんぶ なおせた！' : '', allOk ? 'ここが いちばん すごいよ' : '', allOk ? 'fixed' : '');
       return;
     }
     if (o.mode === 'sheet') {
@@ -1636,21 +1923,284 @@
       : score >= 3 ? T('close', o.items.length - score)
       : T('low', o.items.length - score)));
     o.result.appendChild(res);
-    o.result.appendChild(gameResultPanel(gev));
+    if (o.afterGrade) o.afterGrade(score, o.result);
+    o.result.appendChild(gameResultPanel(gev, { score: score, total: o.items.length }));
     o.graded = true;
     var miss = o.items.length - score;
-    if (!miss) { chime('all'); cheerOverlay('ぜんぶ ○！', o.items.length + 'もん ぜんぶ あってた！'); }
     o.mainAction = null; o.againAction = null;
     if (miss) { o.mainAction = function () { startFix(o); }; setBar(T('fix_n', miss), true); }
     else setBar(o.nextLabel(), true);
     if (o.mode === 'sheet') renderChips();
-    window.scrollTo(0, 0);
+    endAnim(gev, allOk && o.items.length >= 4 ? 'ぜんぶ ○！' : '', allOk && o.items.length >= 4 ? 'よく できました' : '', allOk && o.items.length >= 4 ? 'perfect' : '');
   }
   $('btnMain').addEventListener('click', function () { if (!cur) return; if (!cur.graded) gradeSet(); else if (cur.mainAction) cur.mainAction(); else cur.next(); });
   $('btnAgain').addEventListener('click', function () { if (!cur) return; if (cur.againAction) cur.againAction(); else cur.again(); });
 
+  // ---------- おぼえかたカード（コツ）: まちがえた ところの「おぼえる こつ」を あつめる ----------
+  var KOTSU_BASE = [
+    ['まちがいは たからもの', 'ぜんぶ やり直すより、まちがえた ところ「だけ」を もう一度 やる ほうが 3ばい 早く おぼえられます。○の ついた ところは もう だいじょうぶ。'],
+    ['声に出す', '目で 見て いるだけでは あたまに のこりません。九九も 漢字も 読み方を 声に出して 言うと、耳からも 入って わすれにくく なります。'],
+    ['つぎの日に もう一度', 'おぼえた ことは 1日 たつと 半分 わすれます。同じ ところを つぎの日に もう一度、そして 1週間後に もう一度。3回 会えば 忘れません。'],
+    ['おうちの 人に せつめいする', 'ときかたを 声に出して せつめいすると、「わかって いた つもり」の ところが 自分で 見つかります。教えられる ものは、ほんとうに わかった もの。'],
+    ['手を うごかす', '見ているだけでは おぼえられません。漢字は 指で 空に 書く（空書き）、計算は しきを 書く。手を うごかすと 体が おぼえます。'],
+    ['3つ ずつ に 分ける', '一度に 10こ おぼえようと すると ぜんぶ ぼやけます。3つ おぼえて、言えたら つぎの 3つ。小さく 分ける ほうが 早い。'],
+    ['たんいは セットで おぼえる', '1cm＝10mm　1m＝100cm　1L＝10dL　1時間＝60分。小さい たんいほど たくさん いる、と おぼえます。'],
+    ['さいごの 一文に ○を つける', '文しょうだいは「なんこ？」「なん人？」と きいて いる ところに ○。何を もとめるのかを 先に きめると、しきを まちがえません。']
+  ];
+  var KK_PAIR = {
+    '3x7': 'さんしち にじゅういち。リズムで 言うと 出て きます。3の だんは 3ずつ ふえるので、3×6＝18 に 3を たしても 21。',
+    '3x8': 'さんぱ にじゅうし。8×3も 24。4×6 も 24 なので、24は 九九に 何回も 出て くる 数です。',
+    '3x9': '9の だんは「×10 から その数を ひく」。30−3＝27。こたえの 2と7を たすと 9に なるのも 9の だんの しるし。',
+    '4x6': '4の だんは 2の だんの 2ばい。2×6＝12、その 2ばいで 24。',
+    '4x7': '4の だんは 2の だんの 2ばい。2×7＝14、その 2ばいで 28。「しちし にじゅうはち」。',
+    '4x8': '4の だんは 2の だんの 2ばい。2×8＝16、その 2ばいで 32。',
+    '4x9': '40−4＝36。9の だんは ×10 から その数を ひくと すぐ 出ます。3+6＝9。',
+    '6x6': 'ろくろく さんじゅうろく。6の だんは 3の だんの 2ばい。3×6＝18 の 2ばいで 36。',
+    '6x7': 'ろくしち しじゅうに。6×6＝36 に 6を たすと 42。1つ 前の こたえに その だんの 数を たすと、つぎが 出ます。',
+    '6x8': 'ろくは しじゅうはち。「ロバ（6と8）は しわ（48）くちゃ」で おぼえます。8×6も 48。',
+    '6x9': '60−6＝54。9の だんは ×10 から その数を ひく。5+4＝9。',
+    '7x7': 'しちしち しじゅうく。7が 2つで 49。「なく（49）ほど がんばる 7」で おぼえます。',
+    '7x8': '九九で いちばん まちがえる ところ。7×7＝49 に 7を たすと 56。「しちは ごじゅうろく」より「はちしち ごじゅうろく」の ほうが 言いやすい人も います。言いやすい ほうで OK。',
+    '7x9': '70−7＝63。6+3＝9。7の だんが 出て こない ときは 9の だんの わざを つかいます。',
+    '8x8': 'はっぱ ろくじゅうし。「葉っぱ（8と8）が 64まい」で おぼえます。',
+    '8x9': '80−8＝72。7+2＝9。8×8＝64 に 8を たしても 72。',
+    '9x9': 'くく はちじゅういち。90−9＝81。8+1＝9。九九の さいごの もんだいです。'
+  };
+  var KK_DAN = {
+    1: '1の だんは かけた 数が そのまま こたえ。1×7＝7。まよったら「1つ分が 1こ」と 考えます。',
+    2: '2の だんは 2ずつ ふえます。2・4・6・8・10…。こたえは ぜんぶ ぐうすう（2で わりきれる 数）。',
+    3: '3の だんは 3ずつ。3・6・9・12・15…。声に出して リズムで 言うと 手が おぼえます。',
+    4: '4の だんは 2の だんの 2ばい。2×6＝12 → その 2ばいで 4×6＝24。',
+    5: '5の だんは 一の位が 5・0・5・0 の くりかえし。こたえは「×10 の 半分」。5×8 は 80の 半分で 40。',
+    6: '6の だんは 3の だんの 2ばい。3×7＝21 → その 2ばいで 6×7＝42。',
+    7: '7の だんは 九九の 山。1つ 前の こたえに 7を たすと つぎが 出ます（7×6＝42 → +7 → 7×7＝49）。',
+    8: '8の だんは 4の だんの 2ばい。一の位は 8・6・4・2・0…と 2ずつ へって いきます。',
+    9: '9の だんは「×10 から その数を ひく」。9×6 なら 60−6 で 54。こたえの 十の位と 一の位を たすと いつも 9。'
+  };
+  var KOTSU_T = {
+    awasete: ['あわせて・ぜんぶで・みんなで', 'この 3つの ことばが 出て きたら たし算。文の 中の ことばに ○を つけて から しきを 書くと まちがえません。'],
+    fueru: ['きた・もらった・のった は ふえる', 'うごきの ことばを さがします。「のって きた」「もらった」「さいた」は ふえる ので たし算。'],
+    nokori: ['のこりは ひき算', '「のこりは？」「つかった あとは？」は ひき算。ひっさんは 一の位から。ひけない ときは 上の位から 10を かりて、かりた位を 1 へらします。'],
+    chigai: ['ちがい は 大きい ほうから', 'くらべる ことばが 出たら ひき算。大きい 数を 上に 書くと ぜったい まちがえません。こたえに「どちらが」も 書きます。'],
+    mittsu: ['10の まとまりを 先に', '3つの 数は 前から じゅんばん。でも 10が 作れる 2つが あれば 先に たすと らく（12+8＝20 → +5）。'],
+    hajime: ['はじめは 反対の 計算', '「はじめは いくつ？」は、文の うごきと 反対に します。食べた のに たし算、もらった のに ひき算。テープ図を かくと 目で わかります。'],
+    ikutsu_tsukatta: ['つかった＝はじめ−のこり', 'へった 分を さがす ときは、大きい ほう（はじめ）から 小さい ほう（のこり）を ひきます。'],
+    kago: ['かごの 中を 先に', 'かご 1つ分を 先に 出して、かごの 数だけ たします。それから ばらを たし、食べた 分を ひきます。しきは 1つでは おわりません。'],
+    sorezore: ['「それぞれ」は 2回ある の しるし', '「あさと ひるに それぞれ 7こ」は 7こが 2回。しきも 2つ 書きます。'],
+    dochira: ['とちゅうの 数を こたえに しない', 'ひき算 2回。1回目で 出た 数は こたえでは なく とちゅうの 数。さいごに「どちらが どれだけ」を 書きます。'],
+    ookii_hou: ['もとめるのが 多い ほう なら たし算', '「〜より ○こ 多い」で、さがして いるのが 多い ほうなら たす。テープ図の 長い ほうを 書いて たしかめます。'],
+    chiisai_hou: ['「多い」の 字に だまされない', '同じ 文でも、もとめるのが 少ない ほうなら ひき算。「多い」と 書いて あるから たし算、では ありません。'],
+    toshi: ['今の 年に なおして から', '「きょ年」なら +1、「らい年」なら −1 して 今の 年に する。そこから とし上の 分を たします。'],
+    nanbanme: ['○ばんめ には 自分が 入って いる', '「まえから 7ばんめ」の 7には 自分が 入って います。だから +1 しません。'],
+    ryougawa: ['ダブった 自分を 1人 かえす', 'まえから＋うしろから では 自分を 2回 数えて います。だから さいごに −1。合言葉「ダブりを 1つ かえす」。'],
+    mae_ushiro: ['自分を わすれない', 'まえの 人＋うしろの 人 だけでは 自分が いません。さいごに +1。合言葉「自分を 入れる」。'],
+    aida: ['ゆびを 見て たしかめる', 'ゆびは 5本、あいだは 4つ。いちれつの あいだの 数は「人数−1」。手を 見れば いつでも たしかめられます。'],
+    wa: ['まるは そのまま', 'わ（丸）に なると さいごの 人と さいしょの 人が となり同士。あいだの 数は 人数と 同じ。いちれつ（−1）と ちがう ところ。'],
+    nagasa_tashi: ['10mm で 1cm に くり上げ', 'cmは cm、mmは mm どうし。mmが 10を こえたら 1cm に くり上げます。30cm12mm とは 書きません。'],
+    nagasa_hiki: ['0mm は 書かない', '同じ たんい どうしで ひきます。mmが 0に なったら「51cm」と だけ 書きます。'],
+    nagasa_chigai: ['長い ほうから ひく', 'こたえには「どちらが 何cm 長い」まで 書きます。数字だけでは まる が つきません。'],
+    m_cm_tashi: ['100cm で 1m', '1m＝100cm。cmが 100を こえたら 1m に くり上げ。1m115cm とは 書きません。'],
+    m_cm_hiki: ['1m を 100cm に くずす', 'cmが ひけない ときは、1m を くずして 100cm を たしてから ひきます。'],
+    kasa_tashi: ['10dL で 1L', '1L＝10dL。「デシ」は 10分の1 と いう いみ。dLが 10に なったら 1L に くり上げ。'],
+    kasa_hiki: ['1L を 10dL に くずす', 'dLが ひけない ときは 1L を くずして 10dL を たします。「2−5 は できない」で 止まらない。'],
+    jikoku_ato: ['60分 で 1時間', '分どうしを たして 60を こえたら 1時間 すすめます。9時70分 とは 言いません。'],
+    jikoku_mae: ['1時間 かりて 60分 たす', 'もどす ときに 分が ひけなければ、1時間 かりて 60分 を たしてから ひきます。'],
+    jikan: ['時こく は 点、時間 は ながさ', '「なん時なん分ですか」は 時こく、「なん分かかりましたか」は 時間。ちょうどの 時で 2つに 分けて 数えると かんたん。'],
+    kakezan: ['1つ分が 先', 'しきは（1つ分の 数）×（いくつ分）。「1はこ 4こが 5はこ」なら 4×5。こたえが 同じでも しきの じゅんばんに いみが あります。'],
+    bai: ['○ばい は ○つ分', '「4ばい」は 4つ分の こと。だから かけ算。たし算では ありません。'],
+    kakezan_tashi: ['かけ算 が 先、たし算 は あと', 'まず まとまりの 数を かけ算で 出す。ばらの 数は そのあと。ふくろの 数に ばらを たさない。'],
+    okane: ['はらった お金 から ひく', 'おつり＝はらった お金−ねだん。大きい ほう（はらった お金）が 上です。'],
+    hyaku: ['こ数 を そのまま たさない', '100円玉 3こは 300。10円玉 8こは 80。位に なおして から たします。'],
+    hanbun: ['同じ 数 2つ に 分ける', '半分は「○＋○＝もとの 数」に なる ○。16なら 8+8＝16 だから 8。']
+  };
+  var KOTSU_C = {
+    c_tashi2: ['ひっさんは 位を たてに そろえる', '一の位から 計算。10を こえたら 十の位の 上に 小さく 1 と メモします。書いて おけば たし忘れません。'],
+    c_tashi3: ['くり上がりの 1 は 小さく メモ', '3けたでも やる ことは 同じ。一の位 → 十の位 → 百の位 の じゅんに、くり上がりを 書きながら すすみます。'],
+    c_hiki2: ['かりたら 1 へらす', 'ひけない ときは 上の位から 10を かりる。かりた 位の 数を 1 へらして、小さく 書きなおして おきます。'],
+    c_hiki3: ['0 から かりる ときは となりの となり', '十の位が 0の ときは、百の位から かりて 十の位を 9に します。ゆっくり 1つずつ。'],
+    c_hissan3: ['位を そろえて 一の位から', '3けたの ひっさんも 一の位から。たてに まっすぐ そろえて 書くのが いちばんの コツ。'],
+    c_kufu: ['かっこの 中が さき', 'かっこの 中を 先に たして 10・20の まとまりを 作る。じゅんばんを かえても こたえは 同じ。'],
+    c_mittsu: ['10 の まとまりを 先に', '3つの 数は じゅんばんを かえても こたえは 同じ。10が 作れる 2つを 先に たすと あん算で できます。'],
+    c_kuku_a: ['入れかえても 同じ', '3×8 が 出て こない ときは 8×3。おぼえる 数は 半分で すみます。'],
+    c_kuku_b: ['1つ前 ＋ その だんの 数', '7×8 が 出て こない ときは 7×7＝49 に 7を たす。9の だんは ×10 から その数を ひく。'],
+    c_kuku_mix: ['出て こない ときの 2つの わざ', '①入れかえる（6×9→9×6）　②1つ 前の こたえに その だんの 数を たす。この 2つで だいたい 思い出せます。'],
+    c_bai: ['○ばい は かけ算', '「6の 4ばい」は 6が 4つ分。6×4。たし算に しない。'],
+    c_box_tashi: ['□ は「ぜんぶ から わかって いる ほう を ひく」', '□＋7＝20 なら、20−7＝13。図に かくと、長い ぼうから みじかい ぼうを ひく 形に なります。'],
+    c_box_hiki: ['へった 分を もどす', '□−6＝14 なら、14に 6を もどして 20。ひき算の □は たし算で 出ます。'],
+    c_box_kake: ['九九の 段を さがす', '□×4＝28 なら、4の だんで 28に なる ところを さがす。7×4＝28 だから 7。'],
+    c_len: ['cm は cm、mm は mm', '10mm で 1cm。たてに たんいを そろえて 書くと まざりません。'],
+    c_ldl: ['1L＝10dL、1dL＝100mL', 'Lを dLに するときは ×10、dLを mLに するときは ×100。1L＝1000mL も セットで。'],
+    c_cmmm: ['1cm＝10mm', 'cm→mm は ×10、mm→cm は 10の かたまりが いくつ。6cm8mm は 60＋8 で 68mm。'],
+    c_kasa: ['L は L、dL は dL', '10dL で 1L。dLが 10に なったら くり上げ、ひけない ときは 1L を くずします。']
+  };
+  var KOTSU_K = {
+    '曜': '「日」＋「羽」＋「隹（とり）」。日・はね・とり の 3つに 分けて 書くと おぼえられます。',
+    '週': 'しんにょう（すすむ）＋「周（まわり）」。ぐるっと ひとまわりで 1週間。',
+    '算': '「竹」＋「目」＋「両手」。竹の そろばんを 両手で はじく ようす。「答」も 竹かんむり。',
+    '答': '「竹」＋「合」。竹の ふだで こたえる。算数の「算」と おなじ 竹かんむり なかま。',
+    '親': '「立」＋「木」＋「見」。木の 上に 立って 見て いるのが 親。',
+    '新': '「立」＋「木」＋「斤（おの）」。親と そっくりだけど 右下が おの。おので 切って あたらしく する。',
+    '妹': '「女」＋「未（まだ）」。まだ 小さい 女の子が いもうと。',
+    '姉': '「女」＋「市」。妹と ならべて おぼえると まざりません。',
+    '顔': '「彦」＋「頁（おおがい）」。おおがい は あたま・かおの しるし。「頭」も 同じ なかま。',
+    '頭': '「豆」＋「頁（おおがい）」。まめの 形の あたま。「顔」と セットで おぼえます。',
+    '思': '「田」＋「心」。あたま（田）と 心 で 思う。',
+    '間': '「門」＋「日」。門の あいだから 日が さす。「聞」と ならべて おぼえます。',
+    '聞': '「門」＋「耳」。門の ところで 耳を すます。「間」は 門の 中が 日。',
+    '朝': '「十・日・十・月」の 4つに 分ける。十日十月 で 朝。',
+    '秋': '「禾（いね）」＋「火」。いねが 火の ような 色に なるのが 秋。',
+    '岩': '「山」＋「石」。山の 大きな 石が いわ。',
+    '米': '「八・十・八」に 分けられます。お米を 作るのに 八十八の 手間、と おぼえます。',
+    '時': '「日」＋「寺」。お寺の 日どけい で 時こく。',
+    '池': 'さんずい（水）＋「也」。土なら「地」、水なら「池」。そっくりな 2つは くらべて おぼえます。',
+    '地': 'つちへん（土）＋「也」。「池」と そっくり。土の ほうが 地めん。',
+    '語': 'ごんべん＋「五」＋「口」。五つの 口で 語る、と おぼえます。',
+    '話': 'ごんべん＋「舌」。舌を つかって 話す。',
+    '読': 'ごんべん＋「売」。「売」と 形が 同じ ところが あります。',
+    '記': 'ごんべん＋「己」。ごんべん（言）は 口で 言う なかま：話・語・読・記・計。',
+    '計': 'ごんべん＋「十」。ごんべん なかま で まとめて おぼえます。',
+    '買': '下が「貝」。むかしは 貝が お金でした。お金を 出すから 買う。',
+    '売': '「買」と ペアで おぼえます。売って お金を もらい、買って お金を はらう。',
+    '牛': '「午」と そっくり。牛は 上の 線が つき出ます（つの）。午（ごぜんの 午）は つき出ません。',
+    '午': '「牛」と くらべます。つのが 出て いない ほうが 午。午前・午後の 午。',
+    '太': '「大」に 点が 1つ。おなかに 点が ついて 太い。',
+    '細': 'いとへん＋「田」。糸のように 細い。いとへん なかま：紙・線・組・絵・細。',
+    '多': '「夕」が 2つ。夕方が かさなって 多い。',
+    '少': '「小」に はらいを 1本 たすと 少。「多」と はんたいの いみ。',
+    '東': '「木」に「日」が かさなる 形。木の あいだから 日が のぼる ほうが 東。',
+    '西': '地図は 上が 北。北から 時計まわりに 北→東→南→西。西は 日が しずむ ほう。',
+    '南': '地図は 上が 北、下が 南。北から 時計まわりに 北→東→南→西。',
+    '北': '地図の 上が 北。北・東・南・西 を 時計まわりに 言えると 方角は かんぺき。',
+    '国': 'くにがまえ（□）の 中に「玉」。かこいの 中が 国。',
+    '園': 'くにがまえ の なかま。かこわれた ところ が 公園。',
+    '野': '「里」＋「予」。里の そとに 広がるのが 野原。',
+    '歩': '上は「止」。止まる を 上に のせると 歩く。',
+    '切': '「七」＋「刀」。刀で 切る。',
+    '分': '「八」＋「刀」。刀で 八つに 分ける。',
+    '引': '「弓」＋たての 線。弓の つるを 引く。',
+    '弱': '「弓」が 2つ ならぶ。「強」も 弓の なかま。',
+    '雪': 'あめかんむり。空から くる なかま：雲・雪・電。',
+    '雲': 'あめかんむり＋「云」。雨の 上に ある もの。',
+    '電': 'あめかんむり＋「田」。雨の 日の かみなり から 電気。',
+    '海': 'さんずい（水）の なかま：海・池・汽・活。水に かんけいが あります。',
+    '晴': '「日」＋「青」。青い 空に 日が 出て いるから 晴れ。',
+    '明': '「日」＋「月」。日と 月、両方の 光で 明るい。',
+    '組': 'いとへん＋「且」。いとへん なかま：紙・線・細・絵・組。',
+    '線': 'いとへん＋「泉」。糸のように 細く まっすぐ。',
+    '紙': 'いとへん＋「氏」。むかしの 紙は 糸から 作りました。'
+  };
+  // v35: あたらしい 型の おぼえかたカード
+  KOTSU_T.tokei_yomi = ['はりは みじかい→時、長い→分', '長い はりの 数字は ×5（1が5分、2が10分…）。みじかい はりは あいだに あったら <b>すぎた ほう</b>の 数字を よむ。'];
+  KOTSU_T.tokei_mae = ['ひけない ときは 1時間 くずす', '分が ひけない ときは、1時間 もどして 60分 たしてから ひく。9時70分 と 考えると らく。'];
+  KOTSU_T.tokei_ato = ['「はん」は 30分', '1時間はん＝1時間30分。時間どうし・分どうしを たして、分が 60に なったら 1時間 くり上げる。'];
+  KOTSU_T.tokei_zure = ['おくれ＝たす、すすみ＝ひく', 'おくれて いる 時計は まだ 足りないから <b>たす</b>。すすんで いる 時計は 行きすぎだから <b>ひく</b>。合言葉「おくれは たす」。'];
+  KOTSU_T.jikan_ade = ['60から いまの 分を ひく', '「あと なん分で つぎの 時か」は 60−（いまの 分）。こたえは 時こくでは なく 分の 長さ。'];
+  KOTSU_T.kufu_tashi = ['かっこの 中が ②に 入る', '①は かっこの そとの 数を そのまま うつす。②は かっこの 中を たした こたえ（10・20…）。9と1を そのまま 書かない。'];
+  KOTSU_T.l_dl = ['1L＝10dL', 'Lを dLに するときは ×10、dLを Lに するときは 10で まとめる。3L5dL＝30dL＋5dL＝35dL。'];
+  KOTSU_T.dl_ml = ['1dL＝100mL、1L＝1000mL', 'dLを mLに するときは ×100。1Lは 10dL だから 1000mL。350mL は 300（3dL）と 50 に わける。'];
+  KOTSU_T.kasa_box = ['まず ぜんぶ dLに そろえる', 'たんいが まざったら dLに そろえて から 計算。さいごに 10で わって Lに もどす。合言葉「そろえて、計算して、もどす」。'];
+  KOTSU_T.cm_mm = ['1cm＝10mm', 'cm→mm は ×10。mm→cm は 10の かたまりが いくつ。6cm8mm＝60mm＋8mm＝68mm。'];
+  KOTSU_T.monosashi = ['小さい めもりは 1mm', '1cmの 中に 小さい めもりが 10こ。5つめの 少し 長い 線が 5mm。0から はかれて いるかも かくにん。'];
+  var KZ_CAT = [['kk', '九九'], ['ty', '文しょうだい'], ['ke', 'けいさん'], ['kj', 'かんじ']];
+  var kotsuNew = [], kotsuHit = 0;
+  function kanjiRow(ch) { for (var i = 0; i < KANJI.length; i++) { var rs = KANJI[i].rows; for (var j = 0; j < rs.length; j++) if (rs[j][0] === ch) return rs[j]; } return null; }
+  function kotsuIdFor(key) {   // もんだいの key → カードの id（＋その もんだい だけの メモ）
+    if (!key) return null;
+    if (key.indexOf('kk') === 0 && key.indexOf('x') > 0) {
+      var ab = key.slice(2).split('x'), a = +ab[0], b = +ab[1];
+      if (!a || !b || a > 9 || b > 9) return null;
+      var lo = Math.min(a, b), hi = Math.max(a, b), pk = lo + 'x' + hi;
+      var note = a + ' × ' + b + ' ＝ ' + (a * b) + '（' + KUKU_YOMI[a - 1][b - 1] + '）';
+      return { id: KK_PAIR[pk] ? 'kk' + pk : 'kkd' + a, note: note };
+    }
+    if (key.indexOf('k_') === 0) { var ch = key.slice(2); return kanjiRow(ch) ? { id: 'kj' + ch, note: null } : null; }
+    if (KOTSU_C[key]) return { id: 'ke' + key, note: null };
+    if (KOTSU_T[key]) return { id: 'ty' + key, note: null };
+    return null;
+  }
+  function kotsuById(id) {   // カードの id → 見せる ないよう
+    if (!id) return null;
+    if (id.indexOf('mb') === 0) { var b = KOTSU_BASE[+id.slice(2)]; return b ? { id: id, cat: 'mb', ttl: b[0], body: b[1], sub: '' } : null; }
+    if (id.indexOf('kkd') === 0) { var d = +id.slice(3); return KK_DAN[d] ? { id: id, cat: 'kk', ttl: d + 'の だん', body: KK_DAN[d], sub: '入れかえても こたえは 同じ。出て こない ときは 入れかえて みる。' } : null; }
+    if (id.indexOf('kk') === 0) {
+      var ab = id.slice(2).split('x'), lo = +ab[0], hi = +ab[1];
+      if (!KK_PAIR[lo + 'x' + hi]) return null;
+      return { id: id, cat: 'kk', ttl: lo + ' × ' + hi + ' ＝ ' + (lo * hi), body: KK_PAIR[lo + 'x' + hi], sub: lo === hi ? '同じ 数を かける 九九。おぼえて おくと 早く 出せます。' : '入れかえても 同じ。' + hi + ' × ' + lo + ' も ' + (lo * hi) + '。' };
+    }
+    if (id.indexOf('kj') === 0) {
+      var ch2 = id.slice(2), row = kanjiRow(ch2);
+      if (!row) return null;
+      var tip = KOTSU_K[ch2];
+      return { id: id, cat: 'kj', ttl: ch2 + '　' + row[1],
+        body: tip || ('よみは「' + row[1] + '」。ことばの かたまりで おぼえます。声に出して 言って、ゆびで 空に 3回 書いて みよう。'),
+        sub: 'ことばで おぼえる：' + row[2] + '（' + row[3] + '）・' + row[5] + '（' + row[6] + '）' };
+    }
+    if (id.indexOf('ke') === 0) { var c = KOTSU_C[id.slice(2)]; return c ? { id: id, cat: 'ke', ttl: c[0], body: c[1], sub: '' } : null; }
+    if (id.indexOf('ty') === 0) { var k = id.slice(2), t = KOTSU_T[k]; return t ? { id: id, cat: 'ty', ttl: t[0], body: t[1], sub: TYPES[k] ? '「' + TYPES[k].name + '」の コツ' : '' } : null; }
+    return null;
+  }
+  function kotsuStore() { if (!game.kotsu) game.kotsu = {}; return game.kotsu; }
+  function kotsuWrong(key) {   // まちがえた → カードを ゲット（はじめてなら NEW）
+    var f = kotsuIdFor(key); if (!f) return null;
+    var c = kotsuById(f.id); if (!c) return null;
+    var m = kotsuStore(), r = m[f.id] || (m[f.id] = { n: 0, s: 0 });
+    c.note = f.note; c.isNew = !r.at;
+    if (!r.at) r.at = new Date().toISOString();
+    r.n++;
+    return c;
+  }
+  function kotsuStar(key) {   // まえに まちがえた ところが できた → ⭐
+    var f = kotsuIdFor(key); if (!f) return false;
+    var m = game && game.kotsu; if (!m || !m[f.id] || !m[f.id].at) return false;
+    m[f.id].s = (m[f.id].s || 0) + 1;
+    return true;
+  }
+  function kotsuCardEl(c, plain, st) {
+    var d = el('div', 'kotsu');
+    var b = el('span', 'kb', '💡 おぼえかたカード');
+    if (!plain && c.isNew) b.appendChild(el('em', null, 'NEW'));
+    if (plain && st && st.s) b.appendChild(el('i', null, '⭐ ' + st.s));
+    d.appendChild(b);
+    d.appendChild(el('b', null, c.ttl));
+    d.appendChild(el('p', null, c.body));
+    var sub = [];
+    if (!plain && c.note) sub.push(c.note);
+    if (c.sub) sub.push(c.sub);
+    if (sub.length) d.appendChild(el('small', null, sub.join('　')));
+    return d;
+  }
+  function kzTotals() {
+    var t = { kk: Object.keys(KK_PAIR).length + 9, ty: Object.keys(KOTSU_T).length, ke: Object.keys(KOTSU_C).length, kj: 0 };
+    KANJI.forEach(function (g) { t.kj += g.rows.length; });
+    t.all = t.kk + t.ty + t.ke + t.kj;
+    return t;
+  }
+  function renderKotsu() {
+    var box = $('ktz'); box.innerHTML = '';
+    var m = kotsuStore(), tot = kzTotals(), ids = Object.keys(m).filter(function (id) { return kotsuById(id); });
+    var stars = 0; ids.forEach(function (id) { stars += m[id].s || 0; });
+    box.appendChild(html('p', 'hello', 'あつめた カード <b>' + ids.length + '</b>まい　／　ぜんぶで ' + tot.all + 'まい　　⭐ <b>' + stars + '</b>'));
+    box.appendChild(el('p', 'muted', 'まちがえた ところの コツが カードに なって たまります。つぎに その もんだいが できたら ⭐が つきます。⭐が ついた カードは、もう おぼえた しるし。'));
+    box.appendChild(el('h2', 'sec', 'おぼえかたの きほん'));
+    var g0 = el('div', 'kzlist');
+    KOTSU_BASE.forEach(function (b, i) { g0.appendChild(kotsuCardEl(kotsuById('mb' + i), true)); });
+    box.appendChild(g0);
+    KZ_CAT.forEach(function (cat) {
+      var mine = ids.filter(function (id) { return kotsuById(id).cat === cat[0]; });
+      mine.sort(function (x, y) { return (m[y].at || '') > (m[x].at || '') ? 1 : -1; });
+      box.appendChild(el('h2', 'sec', cat[1] + '　' + mine.length + ' / ' + tot[cat[0]]));
+      if (mine.length) {
+        var gg = el('div', 'kzlist');
+        mine.forEach(function (id) { gg.appendChild(kotsuCardEl(kotsuById(id), true, m[id])); });
+        box.appendChild(gg);
+      }
+      var left = tot[cat[0]] - mine.length;
+      if (left > 0) box.appendChild(el('p', 'kzlock', mine.length ? 'まだ ひみつの カード ' + left + 'まい' : 'まだ カードは ありません（' + left + 'まい ひみつ）。まちがえた ところが カードに なります。'));
+    });
+  }
+
   // ---------- views ----------
-  var VIEWS = ['home', 'grow', 'scan', 'daily', 'keisan', 'kanji', 'solve', 'weak', 'cal', 'lessons', 'records', 'print', 'help', 'make', 'setup', 'account'];
+  var VIEWS = ['home', 'grow', 'scan', 'daily', 'keisan', 'kuku', 'kanji', 'solve', 'weak', 'cal', 'kotsu', 'lessons', 'records', 'print', 'help', 'make', 'setup', 'account'];
   function titleOf(v) { return v === 'home' ? appName() : T(v); }
   var view = 'home';
   function show(v) {
@@ -1664,9 +2214,15 @@
   }
   $('back').addEventListener('click', function () { renderHome(); show('home'); });
   $('helpBtn').addEventListener('click', function () { renderHelp(); show('help'); });
+  document.addEventListener('visibilitychange', function () {   // 日を またいでも クエスト・にっき・声かけが 前の日の ままに ならないように
+    if (document.hidden || !game) return;
+    if (lastRenderKey && lastRenderKey !== todayKey()) { welcomeGone = false; welEl = null; renderHome(); }
+  });
 
   // ---------- home ----------
   var ICONS = {
+    kuku: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/><rect x="2.5" y="2.5" width="19" height="19" rx="4"/></svg>',
+    kotsu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6v.5h5.4v-.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>',
     help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.7 2.6c-.7.3-1 .9-1 1.6v.3"/><circle cx="12" cy="17.2" r="1.1" fill="currentColor" stroke="none"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke-linecap="round"/><circle cx="8.5" cy="14.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="13" cy="14.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="17" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></svg>',
     keisan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3" width="17" height="18" rx="2"/><path d="M7 8h4M9 6v4M14 8h3.5M14.2 15.5h3.6M7.2 14.2l3.6 3.6M10.8 14.2l-3.6 3.6M14.2 18h3.6"/></svg>',
@@ -1700,6 +2256,7 @@
     var g1 = [], g2 = [], g3;
     if (UNITS.length) g1.push(['daily', T('daily'), T('d_daily')]);
     if (KAI_MAX) g1.push(['keisan', T('keisan'), T('d_keisan', KAI_MAX)]);
+    if (kukuOn()) g1.push(['kuku', T('kuku'), T('d_kuku')]);
     if (KANJI.length) g1.push(['kanji', T('kanji'), (PACK_KANJI && PACK_KANJI.desc) || 'よみ・かき・なぞり書き']);
     if (TYPE_ORDER.length) g2.push(['scan', T('scan'), T('d_scan')]);
     if (allTests().length) g2.push(['solve', T('solve'), T('d_solve', allTests().length)]);
@@ -1713,6 +2270,7 @@
       ['print', T('print'), T('d_print')],
       ['help', T('help'), T('d_help')]
     ];
+    if (PACK_MATH && PACK_MATH.kotsu) g3.splice(3, 0, ['kotsu', T('kotsu'), T('d_kotsu')]);
     if (!PACK_MATH && !customUnits().length) {
       var note = el('div', 'panel');
       note.appendChild(el('h3', null, gradeInfo().name + 'の もんだいは まだ 用意されて いません'));
@@ -1752,10 +2310,12 @@
     if (v === 'scan') renderScan();
     if (v === 'daily') { if (!(cur && cur.view === 'daily')) renderDailyIntro(); }
     if (v === 'keisan') { if (!(cur && cur.view === 'keisan')) renderKeisan(); }
+    if (v === 'kuku') { if (!(cur && cur.view === 'kuku')) renderKuku(); }
     if (v === 'solve') { if (!(cur && cur.view === 'solve')) startSheet(); renderTabs(); }
     if (v === 'weak') { if (!(cur && cur.view === 'weak')) renderWeakIntro(); }
     if (v === 'cal') renderCal();
     if (v === 'help') renderHelp();
+    if (v === 'kotsu') renderKotsu();
     if (v === 'lessons') renderLessons();
     if (v === 'records') renderRecords();
     if (v === 'print') renderPrint();
@@ -1808,7 +2368,7 @@
 
   // ---------- weak mode ----------
   var lastWeakItems = null;
-  function buildWeakItems(keys) { return makeSet(keys, 5); }
+  function buildWeakItems(keys) { return fullSet(keys, 5); }
   function renderWeakIntro(fixedKey) {
     var keys = fixedKey ? [fixedKey] : weakKeys(), box = $('wintro');
     box.hidden = false; $('wqs').innerHTML = ''; $('wresult').innerHTML = '';
@@ -1828,18 +2388,35 @@
     $('wintro').hidden = true;
     var tag = String(Date.now());
     startSet({
-      view: 'weak', mode: 'weak', items: items, keys: keys, box: $('wqs'), result: $('wresult'), tag: tag,
+      view: 'weak', mode: 'weak', items: items, keys: keys, box: $('wqs'), result: $('wresult'), tag: tag, back: function () { renderWeakIntro(); },
       nextLabel: function () { return T('another5'); },
       next: function () { startWeak(keys); },
-      again: function () { dropPads('weak/' + tag + '/'); startWeak(keys, items.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref }; })); }
+      again: function () { dropPads('weak/' + tag + '/'); startWeak(keys, items.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref, star: it.star }; })); }
     });
     show('weak');
   }
 
+  // ---------- ☆ きょうだけの もんだい（1日に 1問だけ・その日の 1まいめ） ----------
+  function starKeyOf(k, unitKeys) {
+    var pool = (unitKeys || []).slice();
+    if (game && game.unitNow) pool = pool.concat(learnedKeys());
+    var uniq = [];
+    pool.forEach(function (x) { if (TYPES[x] && GEN[x] && TYPES[x].unit !== 'chosen' && uniq.indexOf(x) < 0) uniq.push(x); });
+    return uniq.length ? uniq[hashStr(k + '|star') % uniq.length] : null;
+  }
+  function addStar(items, unitKeys) {
+    if (!game || !items.length) return items;
+    var k = todayKey();
+    if (game.star && game.star[k]) return items;   // その日は もう 出した
+    var key = starKeyOf(k, unitKeys); if (!key) return items;
+    var it = makeProblem(key); it.star = true;
+    items[hashStr(k + '|pos') % items.length] = it;
+    return items;
+  }
   // ---------- daily: きょうの 5問 ----------
   var dst = { unit: null }, lastDailyItems = null;
   try { dst.unit = localStorage.getItem(pkey('unit')); } catch (e) {}
-  function unitById(id) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i].id === id) return UNITS[i]; return UNITS[0]; }
+  function unitById(id) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i].id === id) return UNITS[i]; return UNITS[0] || { id: '', name: '', keys: [] }; }
 
   // ---------- 学校の じゅんばん（東京書籍「新編 あたらしい さんすう 2」の ならう じゅん・めやす） ----------
   function schoolList() { var out = []; SCHOOL.forEach(function (t) { t.ids.forEach(function (id) { out.push({ id: id, term: t.term }); }); }); return out; }
@@ -1853,15 +2430,15 @@
   }
   function startSchoolSet(items) {
     var keys = learnedKeys();
-    items = items || makeSet(keys, 5);
+    items = items || addStar(fullSet(keys, 5), keys);
     lastDailyItems = items;
     $('dintro').hidden = true;
     var tag = String(Date.now());
     startSet({
-      view: 'daily', mode: 'daily', unit: 'school', keys: keys, items: items, box: $('dqs'), result: $('dresult'), tag: tag,
+      view: 'daily', mode: 'daily', unit: 'school', keys: keys, items: items, box: $('dqs'), result: $('dresult'), tag: tag, back: function () { renderDailyIntro(); },
       nextLabel: function () { return T('next5'); },
       next: function () { startSchoolSet(); },
-      again: function () { dropPads('daily/' + tag + '/'); startSchoolSet(items.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref }; })); }
+      again: function () { dropPads('daily/' + tag + '/'); startSchoolSet(items.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref, star: it.star }; })); }
     });
     show('daily');
   }
@@ -1900,15 +2477,15 @@
   }
   function startDaily(unitId, items) {
     var u = unitById(unitId);
-    items = items || makeSet(u.keys, 5);
+    items = items || addStar(fullSet(u.keys, 5), u.keys);
     lastDailyItems = items; dst.unit = u.id;
     $('dintro').hidden = true;
     var tag = String(Date.now());
     startSet({
-      view: 'daily', mode: 'daily', unit: u.id, keys: u.keys, items: items, box: $('dqs'), result: $('dresult'), tag: tag,
+      view: 'daily', mode: 'daily', unit: u.id, keys: u.keys, items: items, box: $('dqs'), result: $('dresult'), tag: tag, back: function () { renderDailyIntro(); },
       nextLabel: function () { return T('next5'); },
       next: function () { startDaily(u.id); },
-      again: function () { dropPads('daily/' + tag + '/'); startDaily(u.id, items.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref }; })); }
+      again: function () { dropPads('daily/' + tag + '/'); startDaily(u.id, items.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref, star: it.star }; })); }
     });
     show('daily');
   }
@@ -1939,7 +2516,7 @@
     if (game) { game.lessonsRead[key] = true; }
     d.appendChild(el('span', 'eyebrow', 'せんせいの ワンポイント'));
     d.appendChild(el('h2', null, L.title));
-    d.appendChild(el('p', 'why', L.why));
+    d.appendChild(html('p', 'why', L.why));   // <b> などの かざりも つかえる
     var ex = el('div', 'ex'); ex.appendChild(el('div', 'h', 'れい'));
     L.ex.forEach(function (line) { ex.appendChild(html('div', null, line)); });
     d.appendChild(ex);
@@ -2071,16 +2648,18 @@
 
   // ---------- print ----------
   var pst = { t: 0, s: 0, src: 'sheet', ans: false, unit: null, n: 5 };
-  var genSets = null;
+  var genSets = null, kukuPrint = null;
   var PDF = [['problems', 'もんだい 10まい'], ['answers', 'こたえ'], ['points', 'ポイント'], ['all', 'ぜんぶ']];
   function renderPrint() {
     var c = $('pctl'); c.innerHTML = '';
+    if (!UNITS.length && !allTests().length && !KANJI.length) { $('pdfs').innerHTML = ''; $('printArea').innerHTML = ''; c.appendChild(el('p', 'muted', 'まだ 印刷できる もんだいが ありません。「' + T('make') + '」で もんだいを 作ると、ここから 紙の プリントに できます。')); return; }
     var src = el('div', 'tabs inpage src');
     if (pst.src === 'sheet' && !allTests().length) pst.src = 'gen';
     if (pst.src === 'kanji' && !KANJI.length) pst.src = 'gen';
-    [['sheet', T('solve')], ['gen', '型から 作る'], ['kanji', 'かんじ ノート'], ['weak', 'さっきの ' + T('weak')], ['daily', 'さっきの ' + T('daily')]].forEach(function (o) {
+    [['sheet', T('solve')], ['gen', '型から 作る'], ['kuku', T('kuku')], ['kanji', 'かんじ ノート'], ['weak', 'さっきの ' + T('weak')], ['daily', 'さっきの ' + T('daily')]].forEach(function (o) {
       if (o[0] === 'sheet' && !allTests().length) return;
       if (o[0] === 'kanji' && !KANJI.length) return;
+      if (o[0] === 'kuku' && !kukuOn()) return;
       if (o[0] === 'weak' && !lastWeakItems) return;
       if (o[0] === 'daily' && !lastDailyItems) return;
       var b = btn('tab', o[1], function () { pst.src = o[0]; renderPrint(); });
@@ -2108,6 +2687,24 @@
       nrow.appendChild(btn('btn sm', genSets ? 'べつの もんだいで 作りなおす' : '作る', function () { genSets = buildGenSets(u, pst.n, rng((Date.now() & 0x7fffffff))); renderPrint(); }));
       c.appendChild(nrow);
     }
+    if (pst.src === 'kuku') {
+      var kdr = el('div', 'kdans'); kdr.style.margin = '12px 0 0';
+      for (var kd = 1; kd <= 9; kd++) {
+        (function (dd) {
+          var b = btn('kdan', dd + 'の だん', function () { if (kk.dans[dd]) delete kk.dans[dd]; else kk.dans[dd] = 1; kkSave(); kukuPrint = null; renderPrint(); });
+          b.setAttribute('aria-pressed', String(!!kk.dans[dd])); kdr.appendChild(b);
+        })(kd);
+      }
+      var kall = btn('kdan all', kkDanList().length === 9 ? 'ぜんぶ はずす' : 'ぜんぶ（1〜9の だん）', function () { if (kkDanList().length === 9) kk.dans = {}; else { kk.dans = {}; for (var i = 1; i <= 9; i++) kk.dans[i] = 1; } kkSave(); kukuPrint = null; renderPrint(); });
+      kall.setAttribute('aria-pressed', String(kkDanList().length === 9)); kdr.appendChild(kall);
+      c.appendChild(kdr);
+      var krow = el('div', 'tabs inpage opt-row');
+      KK_KINDS.forEach(function (o) { var b = btn('tab', o[1], function () { kk.kind = o[0]; kkSave(); kukuPrint = null; renderPrint(); }); b.setAttribute('aria-pressed', String(kkKind() === o[0])); krow.appendChild(b); });
+      [['order', 'じゅんばん'], ['mix', 'バラバラ']].forEach(function (o) { var b = btn('tab', o[1], function () { kk.order = o[0]; kkSave(); kukuPrint = null; renderPrint(); }); b.setAttribute('aria-pressed', String(kk.order === o[0])); krow.appendChild(b); });
+      krow.appendChild(btn('btn sm', 'もんだいを 作りなおす', function () { kukuPrint = kkItems(kkDanList()); renderPrint(); }));
+      c.appendChild(krow);
+      c.appendChild(el('p', 'muted', 'えらんだ だんの 九九を 1まいに します（1だん 9問）。ここで えらんだ だん・ならび方は「くく」の 画面と 同じです。'));
+    }
     if (pst.src === 'kanji') {
       var ktabs = el('div', 'tabs inpage'); ktabs.style.cssText = 'margin:12px 0 0; flex-wrap:wrap';
       var allb = btn('tab', 'ぜんぶ（' + KANJI.length + 'まい）', function () { pst.kg = 'all'; renderPrint(); }); allb.setAttribute('aria-pressed', String(pst.kg === 'all')); ktabs.appendChild(allb);
@@ -2127,7 +2724,7 @@
   }
   function buildGenSets(u, n, r) {
     var sets = [];
-    for (var i = 0; i < n; i++) sets.push({ title: packLabel() + '　きほん（' + u.name + '）', no: 'No.' + (i + 1), items: makeSet(u.keys, 5, r) });
+    for (var i = 0; i < n; i++) sets.push({ title: packLabel() + '　きほん（' + u.name + '）', no: 'No.' + (i + 1), items: fullSet(u.keys, 5, r) });
     return sets;
   }
   function buildPSheet(title, no, items) {
@@ -2137,7 +2734,7 @@
     var probs = el('div', 'probs');
     items.forEach(function (it, i) {
       var p = el('div', 'p'), pt = el('div', 'pt');
-      pt.appendChild(el('span', 'pn', MARKS[i] || String(i + 1))); pt.appendChild(el('span', null, it.q.t)); p.appendChild(pt);
+      pt.appendChild(el('span', 'pn', MARKS[i] || String(i + 1))); pt.appendChild(it.q.html ? html('span', null, it.q.html) : el('span', null, it.q.t)); p.appendChild(pt);
       var lines = el('div', 'lines');
       lines.appendChild(html('div', 'ln', '<span class="lbl">（しき）</span><span class="rule"></span>'));
       lines.appendChild(html('div', 'ln ans', '<span class="lbl">こたえ</span><span class="rule"></span>'));
@@ -2146,6 +2743,25 @@
       probs.appendChild(p);
     });
     s.appendChild(probs);
+    return s;
+  }
+  function buildKukuSheet(set, withAns) {
+    var s = el('div', 'psheet'), items = set.items;
+    var head = el('div', 'head');
+    head.appendChild(el('h2', 'ttl', set.title + (withAns ? '　こたえ' : '')));
+    head.appendChild(el('div', 'no', set.no));
+    s.appendChild(head);
+    s.appendChild(html('div', 'meta', withAns ? '<span>ぜんぶで ' + items.length + '問</span>'
+      : '日づけ　<span class="fill d">&nbsp;</span>月<span class="fill d">&nbsp;</span>日<span style="flex:1;display:flex;align-items:baseline;gap:2mm">なまえ　<span class="fill nm">&nbsp;</span></span><span class="sc">てんすう　　　／' + items.length + '</span>'));
+    var g = el('div', 'kkg' + (items.length > 45 ? ' c4' : ''));   // 45問より 多い ときは 4れつ（A4 1まいに おさめる）
+    items.forEach(function (it, i) {
+      var c = el('div', 'c');
+      c.appendChild(el('span', 'n', String(i + 1)));
+      c.appendChild(el('span', 't', it.q.t));
+      c.appendChild(withAns ? el('span', 'a', answerText(it.q.ans)) : el('span', 'r'));
+      g.appendChild(c);
+    });
+    s.appendChild(g);
     return s;
   }
   function buildAnswerSheets(sets) {
@@ -2175,6 +2791,12 @@
     if (pst.src === 'weak' && lastWeakItems) return [{ title: 'にがて れんしゅう', no: 'にがて', items: lastWeakItems }];
     if (pst.src === 'daily' && lastDailyItems) return [{ title: packLabel() + '　' + T('daily'), no: unitById(dst.unit).name, items: lastDailyItems }];
     if (pst.src === 'gen') return genSets || [];
+    if (pst.src === 'kuku') {
+      var kdl = kkDanList();
+      if (!kdl.length) return [];
+      if (!kukuPrint) kukuPrint = kkItems(kdl);
+      return [{ kind: 'kuku', title: gradeInfo().label + '　くく（九九）　' + kkKindName(), no: kdl.length === 9 ? 'ぜんぶ' : kdl.join('・') + 'の だん', items: kukuPrint }];
+    }
     if (pst.src === 'kanji') return (pst.kg === 'all' ? KANJI : [KANJI.filter(function (g) { return g.id === (pst.kg || kgroup().id); })[0] || KANJI[0]]).map(function (g) { return { kind: 'kanji', g: g }; });
     var t = allTests()[Math.min(pst.t, allTests().length - 1)], sh = t.sheets[pst.s];
     return [{ title: packLabel() + '　れんしゅう（' + t.label + '）', no: 'No.' + sh.n, items: sh.qs.map(function (q) { return { q: q }; }) }];
@@ -2183,8 +2805,11 @@
     var a = $('printArea'), sets = currentPrintSets();
     a.innerHTML = '';
     if (!sets.length) { a.appendChild(el('p', 'muted', '「作る」を おすと、ここに プリントが 出ます。')); return; }
-    sets.forEach(function (set) { a.appendChild(set.kind === 'kanji' ? buildKanjiSheet(set.g) : buildPSheet(set.title, set.no, set.items)); });
-    if (pst.ans) buildAnswerSheets(sets.filter(function (x) { return !x.kind; })).forEach(function (pg) { a.appendChild(pg); });
+    sets.forEach(function (set) { a.appendChild(set.kind === 'kanji' ? buildKanjiSheet(set.g) : set.kind === 'kuku' ? buildKukuSheet(set, false) : buildPSheet(set.title, set.no, set.items)); });
+    if (pst.ans) {
+      sets.forEach(function (set) { if (set.kind === 'kuku') a.appendChild(buildKukuSheet(set, true)); });
+      buildAnswerSheets(sets.filter(function (x) { return !x.kind; })).forEach(function (pg) { a.appendChild(pg); });
+    }
     fitPreview();
   }
   function fitPreview() {
@@ -2209,7 +2834,7 @@
       pst.src = 'kanji'; pst.kg = kg === 'all' ? 'all' : kg; genSets = null;
     } else if (QS.gen.indexOf('keys:') === 0) {
       var ks = QS.gen.slice(5).split(',').filter(function (k) { return GEN[k]; });
-      genSets = []; for (var gi = 0; gi < gn; gi++) genSets.push({ title: packLabel() + '　れんしゅう', no: 'No.' + (gi + 1), items: makeSet(ks, 5, gr) });
+      genSets = []; for (var gi = 0; gi < gn; gi++) genSets.push({ title: packLabel() + '　れんしゅう', no: 'No.' + (gi + 1), items: fullSet(ks, 5, gr) });
     } else {
       genSets = buildGenSets(unitById(QS.gen), gn, gr);
     }
@@ -2337,12 +2962,135 @@
     $('cintro').hidden = true;
     var tag = 'k' + kai;
     startSet({
-      view: 'keisan', mode: 'keisan', kai: kai, unit: 'keisan', keys: c[1], items: items, box: $('cqs'), result: $('cresult'), tag: tag,
+      view: 'keisan', mode: 'keisan', kai: kai, unit: 'keisan', keys: c[1], items: items, box: $('cqs'), result: $('cresult'), tag: tag, back: function () { renderKeisan(); },
       nextLabel: function () { return kai < KAI_MAX ? (kai + 1) + '回目 →' : 'さいしょに もどる'; },
       next: function () { var nx = kai < KAI_MAX ? kai + 1 : 1; dropPads('keisan/k' + nx + '/'); startKeisan(nx); window.scrollTo(0, 0); },
-      again: function () { dropPads('keisan/' + tag + '/'); startKeisan(kai, items.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref }; })); }
+      again: function () { dropPads('keisan/' + tag + '/'); startKeisan(kai, items.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref, star: it.star }; })); }
     });
     show('keisan');
+  }
+
+  // ---------- くく（九九）: だんを えらんで れんしゅう・タイム・九九の ひょう ----------
+  var KUKU_YOMI = [
+    ['いんいちが いち', 'いんにが に', 'いんさんが さん', 'いんしが し', 'いんごが ご', 'いんろくが ろく', 'いんしちが しち', 'いんはちが はち', 'いんくが く'],
+    ['にいちが に', 'ににんが し', 'にさんが ろく', 'にしが はち', 'にご じゅう', 'にろく じゅうに', 'にしち じゅうし', 'にはち じゅうろく', 'にく じゅうはち'],
+    ['さんいちが さん', 'さんにが ろく', 'さざんが く', 'さんし じゅうに', 'さんご じゅうご', 'さぶろく じゅうはち', 'さんしち にじゅういち', 'さんぱ にじゅうし', 'さんく にじゅうしち'],
+    ['しいちが し', 'しにが はち', 'しさん じゅうに', 'しし じゅうろく', 'しご にじゅう', 'しろく にじゅうし', 'ししち にじゅうはち', 'しは さんじゅうに', 'しく さんじゅうろく'],
+    ['ごいちが ご', 'ごに じゅう', 'ごさん じゅうご', 'ごし にじゅう', 'ごご にじゅうご', 'ごろく さんじゅう', 'ごしち さんじゅうご', 'ごは しじゅう', 'ごっく しじゅうご'],
+    ['ろくいちが ろく', 'ろくに じゅうに', 'ろくさん じゅうはち', 'ろくし にじゅうし', 'ろくご さんじゅう', 'ろくろく さんじゅうろく', 'ろくしち しじゅうに', 'ろくは しじゅうはち', 'ろっく ごじゅうし'],
+    ['しちいちが しち', 'しちに じゅうし', 'しちさん にじゅういち', 'しちし にじゅうはち', 'しちご さんじゅうご', 'しちろく しじゅうに', 'しちしち しじゅうく', 'しちは ごじゅうろく', 'しちく ろくじゅうさん'],
+    ['はちいちが はち', 'はちに じゅうろく', 'はちさん にじゅうし', 'はちし さんじゅうに', 'はちご しじゅう', 'はちろく しじゅうはち', 'はちしち ごじゅうろく', 'はっぱ ろくじゅうし', 'はっく しちじゅうに'],
+    ['くいちが く', 'くに じゅうはち', 'くさん にじゅうしち', 'くし さんじゅうろく', 'くご しじゅうご', 'くろく ごじゅうし', 'くしち ろくじゅうさん', 'くは しちじゅうに', 'くく はちじゅういち']
+  ];
+  var kk = { dans: { 2: 1 }, order: 'mix', kind: 'ans', showDan: null };
+  var KK_KINDS = [['ans', 'こたえを かく', '7 × 8 ＝ □'], ['box', '□を さがす', '7 × □ ＝ 56'], ['mix', 'まぜる', '2つを まぜて 出す']];
+  try { var kkSaved = JSON.parse(localStorage.getItem(pkey('kuku')) || 'null'); if (kkSaved && kkSaved.dans) kk = kkSaved; } catch (e) {}
+  function kkSave() { try { localStorage.setItem(pkey('kuku'), JSON.stringify({ dans: kk.dans, order: kk.order, kind: kk.kind })); } catch (e) {} }
+  function kkKind() { return kk.kind === 'box' || kk.kind === 'mix' ? kk.kind : 'ans'; }
+  function kkKindName() { for (var i = 0; i < KK_KINDS.length; i++) if (KK_KINDS[i][0] === kkKind()) return KK_KINDS[i][1]; return KK_KINDS[0][1]; }
+  function kkBestKey(dans) { return dans.join(',') + (kkKind() === 'ans' ? '' : '/' + kkKind()); }
+  function kkStat(a, b) { return recs._types['kk' + a + 'x' + b] || { ok: 0, ng: 0 }; }
+  function kkClass(a, b) { var st = kkStat(a, b), n = st.ok + st.ng; if (!n) return ''; if ((st.ok >= 1 && st.ng === 0) || (st.ok >= 2 && st.ok / n >= 0.8)) return ' ok'; if (st.ng > st.ok) return ' ng'; return ' some'; }
+  function kkBest() { if (!game.kuku) game.kuku = { best: {} }; if (!game.kuku.best) game.kuku.best = {}; return game.kuku.best; }
+  function kkDanList() { return Object.keys(kk.dans).map(Number).filter(function (d) { return kk.dans[d]; }).sort(function (a, b) { return a - b; }); }
+  function kukuOn() { return !!(PACK_MATH && PACK_MATH.kuku); }
+  function renderKuku() {
+    var box = $('kkintro'); box.hidden = false; box.innerHTML = ''; $('kkqs').innerHTML = ''; $('kkresult').innerHTML = '';
+    cur = null; $('bar').hidden = true;
+    var dans = kkDanList(), p = el('div', 'panel');
+    p.appendChild(el('h3', null, 'どの だんを やる？'));
+    var grid = el('div', 'kdans');
+    for (var d = 1; d <= 9; d++) {
+      (function (dd) {
+        var b = btn('kdan', dd + 'の だん', function () { if (kk.dans[dd]) delete kk.dans[dd]; else kk.dans[dd] = 1; kkSave(); renderKuku(); });
+        b.setAttribute('aria-pressed', String(!!kk.dans[dd])); grid.appendChild(b);
+      })(d);
+    }
+    var all = btn('kdan all', dans.length === 9 ? 'ぜんぶ はずす' : 'ぜんぶ（1〜9の だん）', function () { if (dans.length === 9) kk.dans = {}; else { kk.dans = {}; for (var i = 1; i <= 9; i++) kk.dans[i] = 1; } kkSave(); renderKuku(); });
+    all.setAttribute('aria-pressed', String(dans.length === 9)); grid.appendChild(all);
+    p.appendChild(grid);
+    var opt = el('div', 'kkopt'); opt.appendChild(el('span', null, 'ならびかた'));
+    [['order', 'じゅんばん（×1から）'], ['mix', 'バラバラ']].forEach(function (o) {
+      var b = btn('tool', o[1], function () { kk.order = o[0]; kkSave(); renderKuku(); }); b.setAttribute('aria-pressed', String(kk.order === o[0])); opt.appendChild(b);
+    });
+    p.appendChild(opt);
+    var kop = el('div', 'kkopt'); kop.appendChild(el('span', null, 'もんだい'));
+    KK_KINDS.forEach(function (o) {
+      var b = btn('tool', o[1], function () { kk.kind = o[0]; kkSave(); renderKuku(); });
+      b.setAttribute('aria-pressed', String(kkKind() === o[0])); kop.appendChild(b);
+    });
+    p.appendChild(kop);
+    p.appendChild(el('p', 'muted', kkKind() === 'ans' ? 'こたえを かく：7 × 8 ＝ □。九九を 言えるかの れんしゅう。'
+      : kkKind() === 'box' ? '□を さがす：7 × □ ＝ 56 や □ × 8 ＝ 56。こたえの ほうから 九九を さがします（わり算の じゅんび）。'
+      : 'まぜる：「こたえを かく」と「□を さがす」を まぜて 出します。'));
+    var n = dans.length * 9;
+    p.appendChild(el('p', 'muted', dans.length ? 'えらんだ だん：' + dans.join('・') + '　→ ' + n + '問' + (dans.length >= 2 ? '（1まいに かぞえます）' : '（2つ いじょう えらぶと 1まいに かぞえます）') : 'だんを 1つ いじょう えらんでね。'));
+    var best = kkBest()[kkBestKey(dans)];
+    if (best) p.appendChild(html('p', 'kktime', 'この くみあわせ（' + kkKindName() + '）の さいこう タイム：<b>' + best + '</b> びょう（ぜんもん せいかいの とき）'));
+    var go = btn('btn', 'スタート（' + n + '問）', function () { if (dans.length) startKuku(dans); });
+    if (!dans.length) go.disabled = true;
+    p.appendChild(go);
+    box.appendChild(p);
+
+    var tp = el('div', 'panel');
+    tp.appendChild(el('h3', null, '九九の ひょう　'));
+    tp.appendChild(el('p', 'muted', 'できるように なった ところは みどり、まちがえやすい ところは あか。左の 数字を タップすると よみかたが 出ます。'));
+    var t = el('div', 'kktbl');
+    t.appendChild(el('div', 'kkc h', '×'));
+    for (var c = 1; c <= 9; c++) t.appendChild(el('div', 'kkc h', String(c)));
+    for (var a = 1; a <= 9; a++) {
+      (function (aa) {
+        var rh = btn('kkc rowh', String(aa), function () { kk.showDan = kk.showDan === aa ? null : aa; renderKuku(); });
+        rh.setAttribute('aria-pressed', String(kk.showDan === aa)); t.appendChild(rh);
+        for (var bb = 1; bb <= 9; bb++) t.appendChild(el('div', 'kkc' + kkClass(aa, bb), String(aa * bb)));
+      })(a);
+    }
+    tp.appendChild(t);
+    if (kk.showDan) {
+      var rd = el('div', 'kkread');
+      for (var j = 1; j <= 9; j++) { var dv = el('div'); dv.appendChild(el('b', null, kk.showDan + '×' + j + '=' + (kk.showDan * j))); dv.appendChild(el('span', null, KUKU_YOMI[kk.showDan - 1][j - 1])); rd.appendChild(dv); }
+      tp.appendChild(rd);
+    }
+    box.appendChild(tp);
+  }
+  function kkOne(a, b, kd) {   // kd: ans（こたえ）／bx（うしろが □）／xb（まえが □）
+    var ans = a * b, sk = [a + '×' + b + '=' + ans + '（' + KUKU_YOMI[a - 1][b - 1] + '）'], key = 'kk' + a + 'x' + b;
+    if (kd === 'bx') return { q: { t: a + ' × □ ＝ ' + ans, s: sk, ans: num(b, ''), pad: 'none', big: true }, key: key, ref: 'kk/b/' + a + '/' + b };
+    if (kd === 'xb') return { q: { t: '□ × ' + b + ' ＝ ' + ans, s: sk, ans: num(a, ''), pad: 'none', big: true }, key: key, ref: 'kk/x/' + a + '/' + b };
+    return { q: { t: a + ' × ' + b + ' ＝', s: sk, ans: num(ans, ''), pad: 'none', big: true }, key: key, ref: 'kk/' + a + '/' + b };
+  }
+  function kkItems(dans, r) {
+    var items = [], kind = kkKind();
+    r = r || rng(Date.now() & 0x7fffffff);
+    dans.forEach(function (a) {
+      for (var b = 1; b <= 9; b++) {
+        var kd = kind === 'ans' ? 'ans' : (kind === 'mix' && r() < 0.5) ? 'ans' : (r() < 0.5 ? 'bx' : 'xb');
+        items.push(kkOne(a, b, kd));
+      }
+    });
+    return kk.order === 'mix' ? shuffle(items) : items;
+  }
+  function startKuku(dans, items) {
+    items = items || kkItems(dans);
+    $('kkintro').hidden = true;
+    var tag = String(Date.now()), keyName = kkBestKey(dans);
+    startSet({
+      view: 'kuku', mode: 'kuku', unit: 'kuku', dans: dans, keys: items.map(function (it) { return it.key; }), items: items, box: $('kkqs'), result: $('kkresult'), tag: tag, startedAt: Date.now(),
+      back: function () { renderKuku(); },
+      nextLabel: function () { return 'もう一度（バラバラ）→'; },
+      next: function () { startKuku(dans); window.scrollTo(0, 0); },
+      again: function () { dropPads('kuku/' + tag + '/'); startKuku(dans, items.map(function (it) { return { q: it.q, key: it.key, ref: it.ref }; })); },
+      afterGrade: function (score, box) {
+        var sec = Math.round((Date.now() - this.startedAt) / 100) / 10, best = kkBest(), prev = best[keyName], line = 'タイム <b>' + sec + '</b> びょう';
+        var isBest = false;
+        if (score === items.length) { if (!prev || sec < prev) { best[keyName] = sec; save(); line += '　🎉 あたらしい さいこう！'; isBest = true; } else line += '　（さいこう ' + prev + ' びょう）'; }
+        else line += '　ぜんもん せいかいの タイムだけ きろくします';
+        var kt = html('div', 'kktime' + (isBest ? ' flash' : ''), line);
+        box.appendChild(kt);
+        if (isBest) setTimeout(function () { chime('best'); }, 900);
+      }
+    });
+    show('kuku');
   }
   function renderKanji() {
     var box = $('kintro'); box.hidden = false; box.innerHTML = ''; $('kqs').innerHTML = ''; $('kresult').innerHTML = '';
@@ -2434,10 +3182,10 @@
     $('kintro').hidden = true;
     var tag = String(Date.now());
     startSet({
-      view: 'kanji', mode: 'kanji', unit: g.id, keys: keys.map(function (k) { return 'k_' + k; }), items: items, box: $('kqs'), result: $('kresult'), tag: tag,
+      view: 'kanji', mode: 'kanji', unit: g.id, keys: keys.map(function (k) { return 'k_' + k; }), items: items, box: $('kqs'), result: $('kresult'), tag: tag, back: function () { renderKanji(); },
       nextLabel: function () { return kind === 'weak' ? 'にがてを もう一度 →' : 'べつの ことばで もう一度 →'; },
       next: function () { startKanji(kind, kind === 'weak' ? null : keys); },
-      again: function () { dropPads('kanji/' + tag + '/'); startKanji(kind, keys, items.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref }; })); }
+      again: function () { dropPads('kanji/' + tag + '/'); startKanji(kind, keys, items.map(function (it) { return { q: it.q, key: it.key, gd: it.gd, ref: it.ref, star: it.star }; })); }
     });
     show('kanji');
   }
@@ -2475,7 +3223,8 @@
 
   // ---------- game: ポイント・レベル・もくひょう・スタンプ・メダル・なかま・マイルーム ----------
   var XP = { attempt: 2, correct: 3, weakBonus: 1, perfect: 10, sheet: 5, day: 10, goalDay: 30, goalWeek: 60, lesson: 3, scan: 20,
-    quest: 10, parentOk: 10, allClear: 30, morning: 10, early: 5, evening: 10, bigGoal: 100, hard: 2, fix: 3 };   // fix = なおせた 1問ぶん   // クエスト系（bigGoal=1レベルぶん）
+    quest: 10, parentOk: 10, allClear: 30, morning: 10, early: 5, evening: 10, bigGoal: 100, hard: 2, fix: 3,
+    diary: 10, sign: 15, routine: 20, card: 3, kotsu: 5, star: 5, starOk: 10 };   // card = おぼえかたカードを はじめて ゲット／kotsu = コツが きいて せいかい（1まいに 5問まで）   // にっき／おうちの人の サイン／1日の ルーティン ぜんぶ   // fix = なおせた 1問ぶん   // クエスト系（bigGoal=1レベルぶん）
   // レベルの スピード: はじめは すぐ 上がり、やがて「ふつうの 1日 ＝ 約1レベル」に おちつく
   // ふつうの 1日（あいさつ＋クエスト＋ドリル1まい＋ふりかえり）で だいたい 190ポイント
   var LV_SPEEDS = [['はやい', 140], ['ふつう', 180], ['ゆっくり', 240]];
@@ -2517,6 +3266,10 @@
     { id: 'robo', name: 'ロボまる', sp: 'robo', color: '#a9b6c9', need: 'スタンプカード 1まい', ok: function (c) { return c.stamps >= 30; } },
     { id: 'hiyo', name: 'ひよぴ', sp: 'hiyo', color: '#f9e07a', need: 'あいさつ 5日 れんぞく', ok: function (c) { return c.morningMax >= 5; } },
     { id: 'fukurou', name: 'ふくろう', sp: 'fukurou', color: '#b08968', need: 'クエスト ぜんぶクリア ×5', ok: function (c) { return c.allclears >= 5; } },
+    { id: 'hina', name: 'ひなちゃん', human: { hair: 'twin', hairColor: '#2b2620', dress: 'frill', dressColor: '#8fd18f', hairAcc: 'sideribbon', accColor: '#f4c14d' }, need: 'にっき 3日', ok: function (c) { return c.diaries >= 3; } },
+    { id: 'souta', name: 'そうたくん', human: { hair: 'short', hairColor: '#3b2a20', dress: 'shorts', dressColor: '#7ec8e3', bag: 'backpack', bagColor: '#e2574c' }, need: 'クエスト 10こ', ok: function (c) { return c.quests >= 10; } },
+    { id: 'koko', name: 'ここちゃん', human: { hair: 'odango', hairColor: '#a0673a', dress: 'onepiece', dressColor: '#ffb27a' }, need: 'ルーティン 3日', ok: function (c) { return c.routines >= 3; } },
+    { id: 'mirai', name: 'みらいさん', human: { hair: 'pony', hairColor: '#6b4a2f', dress: 'sailor', dressColor: '#4d6fb0', bag: 'tote', bagColor: '#8a5a3c' }, need: 'Lv.12', lv: 12, ok: function (c) { return c.level >= 12; } },
     { id: 'hitsuji', name: 'もこすけ', sp: 'hitsuji', color: '#f3ece0', need: 'Lv.20', lv: 20, ok: function (c) { return c.level >= 20; } },
     { id: 'ryu', name: 'ドラごん', sp: 'ryu', color: '#7fc7a8', need: 'Lv.35', lv: 35, ok: function (c) { return c.level >= 35; } }
   ];
@@ -2542,6 +3295,8 @@
     { id: 'streak7', ic: '⭐', name: '7日 つづけた', desc: '1しゅうかん れんぞく', ok: function (c) { return c.streakMax >= 7; } },
     { id: 'streak30', ic: '👑', name: '30日 つづけた', desc: '1か月 れんぞく', ok: function (c) { return c.streakMax >= 30; } },
     { id: 'card1', ic: '📮', name: 'スタンプカード 1まい', desc: '30日 れんしゅうした', ok: function (c) { return c.stamps >= 30; } },
+    { id: 'card2', ic: '📯', name: 'スタンプカード 2まい', desc: '60日 れんしゅうした', ok: function (c) { return c.stamps >= 60; } },
+    { id: 'card3', ic: '🏵', name: 'スタンプカード 3まい', desc: '90日 れんしゅうした', ok: function (c) { return c.stamps >= 90; } },
     { id: 's10', ic: '📚', name: '10まい', desc: 'プリント 10まい', ok: function (c) { return c.sheets >= 10; } },
     { id: 's50', ic: '🎉', name: '50まい', desc: 'プリント 50まい', ok: function (c) { return c.sheets >= 50; } },
     { id: 's100', ic: '💯', name: '100まい', desc: 'プリント 100まい', ok: function (c) { return c.sheets >= 100; } },
@@ -2560,28 +3315,55 @@
     { id: 'allclear7', ic: '🌈', name: 'ぜんぶ クリア ×7', desc: 'ぜんぶクリアの 日が 7日', ok: function (c) { return c.allclears >= 7; } },
     { id: 'morning7', ic: '🌅', name: 'あいさつ 7日', desc: '7日 れんぞくで あいさつした', ok: function (c) { return c.morningMax >= 7; } },
     { id: 'big1', ic: '🏅', name: 'おおきな もくひょう', desc: 'こんしゅうの おおきな もくひょうを クリア', ok: function (c) { return c.bigGoals >= 1; } },
-    { id: 'oks10', ic: '👪', name: 'おうちの人の ✓ ×10', desc: 'おうちの人に ✓ を 10回 もらった', ok: function (c) { return c.oks >= 10; } }
+    { id: 'oks10', ic: '👪', name: 'おうちの人の ✓ ×10', desc: 'おうちの人に ✓ を 10回 もらった', ok: function (c) { return c.oks >= 10; } },
+    { id: 'diary7', ic: '📝', name: 'にっき 7日', desc: 'きょうの にっきを 7日 書いた', ok: function (c) { return c.diaries >= 7; } },
+    { id: 'routine7', ic: '👑', name: 'ルーティン ×7', desc: '1日の ルーティンを 7日 ぜんぶ できた', ok: function (c) { return c.routines >= 7; } }
   ];
   function nextReward() {   // つぎに 何が もらえるか（レベルの ちかい ものを 1つ）
     var lv = levelOf().level, best = null;
     var cand = function (need, what) { if (need > lv && (!best || need < best.lv)) best = { lv: need, what: what }; };
     if (cute()) {
-      STAGES.forEach(function (st) { cand(st[1], game.name + 'が ' + st[0] + 'に なる'); });
+      if (heroOn()) {
+        DRESS_PARTS.forEach(function (pt) { pt[1].forEach(function (x) { cand(x[2], pt[2] + '「' + x[1] + '」が きせかえに ふえる'); }); });
+      } else STAGES.forEach(function (st) { cand(st[1], game.name + 'が ' + st[0] + 'に なる'); });
       DECOR.forEach(function (d) { if (d.lv && !game.decor[d.id]) cand(d.lv, 'へやに「' + d.name + '」'); });
-      ACCS.forEach(function (a) { if (a.lv && !a.ok()) cand(a.lv, a.name + 'が つけられる'); });
+      ACCS.forEach(function (a) { if (a.lv && !a.ok()) cand(a.lv, accName(a) + 'が つけられる'); });
       MATES.forEach(function (m) { if (m.lv && !game.mates[m.id]) cand(m.lv, 'なかま「' + m.name + '」'); });
     }
     cand((starsOf(lv) + 1) * 10, '★が ' + (starsOf(lv) + 1) + 'こに なる');
     return best;
   }
-  function nextRewardLine() { var n = nextReward(); return n ? 'つぎの ごほうび：<b>Lv.' + n.lv + '</b>で ' + n.what : ''; }
+  function nearReward() {   // レベル いがいの「あと すこし」（レベルの 解放が 空く 帯を うめる）
+    var c = gameCtx(), best = null;
+    var cand = function (left, what) { if (left > 0 && (!best || left < best.left)) best = { left: left, what: what }; };
+    [['streak3', 3, '3日 つづけた'], ['streak7', 7, '7日 つづけた'], ['streak30', 30, '30日 つづけた']].forEach(function (b) {
+      if (!game.badges[b[0]] && c.streak < b[1]) cand(b[1] - c.streak, 'あと ' + (b[1] - c.streak) + '日 つづけると メダル「' + b[2] + '」');
+    });
+    [['s10', 10, '10まい'], ['s50', 50, '50まい'], ['s100', 100, '100まい']].forEach(function (b) {
+      if (!game.badges[b[0]] && c.sheets < b[1]) cand(b[1] - c.sheets, 'あと ' + (b[1] - c.sheets) + 'まいで メダル「' + b[2] + '」');
+    });
+    var cn = c.stamps, nx = (Math.floor(cn / 30) + 1) * 30;
+    cand(nx - cn, 'あと ' + (nx - cn) + '日で スタンプカード ' + (nx / 30) + 'まいめ かんせい');
+    var bd = buddyOf(todayKey());
+    if (bd) {
+      var n = buddyCount(bd.id), tg = [5, 10, 20, 30, 50, 80, 120, 200].filter(function (x) { return x > n; })[0];
+      if (tg) cand(tg - n, bd.name + 'と あと ' + (tg - n) + 'かい いっしょに とくと ' + tg + 'かいめ');
+    }
+    return best;
+  }
+  function nextRewardLine() {
+    var nr = nearReward();
+    if (nr && nr.left <= 3) return 'つぎの ごほうび：' + nr.what;
+    var n = nextReward();
+    return n ? 'つぎの ごほうび：<b>Lv.' + n.lv + '</b>で ' + n.what : (nr ? 'つぎの ごほうび：' + nr.what : '');
+  }
   function levelOf() {
     var xp = game ? game.xp : 0, c = cumTable(), lv = 1;
     while (lv < 999 && xp >= c[lv + 1]) lv++;
     return { level: lv, into: xp - c[lv], need: needFor(lv) };
   }
   function stageOf(level) { var st = 0; STAGES.forEach(function (x, i) { if (level >= x[1]) st = i; }); return st; }
-  function isSetLog(e) { return (e.mode === 'sheet' || e.mode === 'daily' || e.mode === 'weak' || e.mode === 'kanji' || e.mode === 'keisan') && (e.total || 0) >= 5; }
+  function isSetLog(e) { if (e.mode === 'kuku') return (e.total || 0) >= 18; return (e.mode === 'sheet' || e.mode === 'daily' || e.mode === 'weak' || e.mode === 'kanji' || e.mode === 'keisan') && (e.total || 0) >= 5; }   // くくは 2だん いじょうで 1まい
   function weekKey(d) { var x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dayKey(x.toISOString()); }
   function sheetsOnDay(k) { var n = 0; recs._log.forEach(function (e) { if (isSetLog(e) && dayKey(e.at) === k) n++; }); return n; }
   function weekStats(d) {
@@ -2624,7 +3406,7 @@
     ['wear', 'lessonsRead', 'wasWeak', 'mates', 'decor', 'goalsDone'].forEach(function (k) { if (!game[k]) game[k] = {}; });
     if (!game.bonus) game.bonus = { days: {}, weeks: {} };
     if (!game.goals) goals();
-    ['qdone', 'qok', 'qpaid', 'morning', 'evening', 'allclear', 'qpick', 'learned'].forEach(function (k) { if (!game[k]) game[k] = {}; });
+    ['qdone', 'qok', 'qpaid', 'morning', 'evening', 'allclear', 'qpick', 'learned', 'diary', 'routine', 'kotsu', 'star', 'buddyN', 'buddyDay'].forEach(function (k) { if (!game[k]) game[k] = {}; });
     keisan();
     if (!game.quests) { game.quests = { on: {}, custom: [] }; QUEST_DEFAULT.forEach(function (id) { game.quests.on[id] = 1; }); }
     if (!game.quests.custom) game.quests.custom = [];
@@ -2644,7 +3426,8 @@
     rs.forEach(function (r) { if (r.n >= 5 && r.rate >= 0.8) masters++; if (game.wasWeak[r.key] && r.n >= 5 && r.rate >= 0.7) weakwin = true; });
     for (var w in game.bonus.weeks) { if (game.bonus.weeks[w].days || game.bonus.weeks[w].sheets) weekGoals++; }
     var quests = 0, oks = 0; for (var qk in game.qdone) quests += Object.keys(game.qdone[qk]).length; for (var ok in game.qok) oks += Object.keys(game.qok[ok]).length;
-    return { quests: quests, oks: oks, allclears: Object.keys(game.allclear).length, mornings: Object.keys(game.morning).length, morningMax: Math.max(streakFrom(game.morning), streakIn(game.morning)), bigGoals: Object.keys(bigGoal().done).length,
+    var diaries = 0; for (var dk in game.diary) { if (game.diary[dk] && game.diary[dk].text) diaries++; }
+    return { diaries: diaries, routines: Object.keys(game.routine).length, quests: quests, oks: oks, allclears: Object.keys(game.allclear).length, mornings: Object.keys(game.morning).length, morningMax: Math.max(streakFrom(game.morning), streakIn(game.morning)), bigGoals: Object.keys(bigGoal().done).length,
       sheets: game.sets, perfects: game.perfects, streak: streak(), streakMax: game.streakMax || 0, stamps: Object.keys(game.stamps).length, masters: masters, weakwin: weakwin,
       weakSets: game.weakSets, scans: game.scans, lessons: Object.keys(game.lessonsRead).length, level: levelOf().level, medals: Object.keys(game.badges).length, mates: Object.keys(game.mates).length, goalDays: goalDays, weekGoals: weekGoals };
   }
@@ -2666,14 +3449,14 @@
     var lv = levelOf(), got = checkUnlocks();
     var starUp = starsOf(lv.level) > starsOf(before);
     rates().forEach(function (r) { if (isWeak(r)) game.wasWeak[r.key] = true; });
-    var ev = { xp: xp, lines: (meta && meta.lines) || [], level: lv.level, up: lv.level > before ? lv.level : 0, star: starUp ? starsOf(lv.level) : 0, stamp: !!(meta && meta.stamp), badges: got.badges, mates: got.mates, decor: got.decor, stampCount: Object.keys(game.stamps).length };
-    if (ev.up || got.badges.length || got.mates.length) chime(ev.up ? 'up' : 'badge');
+    var ev = { xp: xp, from: before, lines: (meta && meta.lines) || [], level: lv.level, up: lv.level > before ? lv.level : 0, star: starUp ? starsOf(lv.level) : 0, stamp: !!(meta && meta.stamp), badges: got.badges, mates: got.mates, decor: got.decor, stampCount: Object.keys(game.stamps).length };
+    if (!(meta && meta.quiet) && (ev.up || got.badges.length || got.mates.length)) chime(ev.up ? 'up' : 'badge');
     return ev;
   }
   function gameAfterSet(o, score) {
     var lines = [], answered = 0, correct = 0;
     o.items.forEach(function (it) { if (it.answered) answered++; if (it.ok) correct++; });
-    var many = o.mode === 'kanji' || o.mode === 'keisan';
+    var many = o.mode === 'kanji' || o.mode === 'keisan' || o.mode === 'kuku';
     var wA = many ? 1 : XP.attempt, wC = many ? 2 : XP.correct + (o.mode === 'weak' ? XP.weakBonus : 0);
     lines.push(['こたえた ' + answered + '問', answered * wA]);
     if (correct) lines.push(['せいかい ' + correct + '問', correct * wC]);
@@ -2696,37 +3479,32 @@
     if (ws.days >= g.weekDays && !wb.days) { wb.days = 1; lines.push(['📅 こんしゅう ' + g.weekDays + '日 たっせい！', XP.goalWeek]); flags.week = true; }
     if (ws.sheets >= g.weekSheets && !wb.sheets) { wb.sheets = 1; lines.push(['📅 こんしゅう ' + g.weekSheets + 'まい たっせい！', XP.goalWeek]); flags.week = true; }
     questBonusLines(k).forEach(function (l) { lines.push(l); });
-    var total = 0; lines.forEach(function (l) { total += l[1]; });
-    return gameEvent(total, { stamp: first, lines: lines });
-  }
-  function cheerOverlay(main, sub) {   // ぜんぶ○・ぜんぶ なおせた の お祝い
-    var w = el('div', 'cheer'), msg = el('div', 'cmsg'), inn = el('div', 'cmsgin');
-    msg.appendChild(html('i', 'cframe', '<img src="./img/cheer-frame.webp" alt="">'));
-    inn.appendChild(el('b', null, main));
-    if (sub) inn.appendChild(el('span', null, sub));
-    msg.appendChild(inn); w.appendChild(msg);
-    if (cute()) w.appendChild(html('div', 'cwho', charSVG({ stage: stageOf(levelOf().level), color: game.color, wear: game.wear, mood: 'excited' })));
-    for (var i = 0; i < 20; i++) {
-      var c = el('i', 'confetti');
-      c.style.left = (3 + Math.random() * 94) + '%'; c.style.background = COLORS[i % COLORS.length];
-      c.style.animationDelay = (Math.random() * .5) + 's'; c.style.animationDuration = (1.4 + Math.random() * .8) + 's';
-      w.appendChild(c);
+    routineBonusLines(k).forEach(function (l) { lines.push(l); });
+    if (!game.buddyDay[k]) {   // きょうの あいぼうと いっしょに といた かず（ポイントは 足さない）
+      var bud = buddyOf(k);
+      if (bud) { game.buddyDay[k] = bud.id; game.buddyN[bud.id] = buddyCount(bud.id) + 1; }
     }
-    document.body.appendChild(w);
-    setTimeout(function () { w.classList.add('out'); }, 1100);
-    setTimeout(function () { if (w.parentNode) w.remove(); }, 1650);
+    var stIt = null; o.items.forEach(function (it) { if (it.star) stIt = it; });
+    if (stIt && !game.star[k]) {   // ☆は 1日1回。まちがえても へらさない
+      game.star[k] = { key: stIt.key, ok: !!stIt.ok };
+      lines.push(['☆ きょうだけの もんだいに ちょうせん', XP.star]);
+      if (stIt.ok) lines.push(['☆ せいかい！', XP.starOk]);
+    }
+    if (kotsuNew.length) lines.push(['💡 カード ' + kotsuNew.length + 'まい ゲット', kotsuNew.length * XP.card]);
+    if (kotsuHit) lines.push(['⭐ コツが きいた ' + kotsuHit + '問', Math.min(kotsuHit, 5) * XP.kotsu]);
+    var total = 0; lines.forEach(function (l) { total += l[1]; });
+    return gameEvent(total, { stamp: first, quiet: true, lines: lines });
   }
-
-  function gameResultPanel(ev) {
+  function gameResultPanel(ev, sc) {
     var p = el('div', 'gres' + (ev.up ? ' up' : ''));
     if (ev.up) p.appendChild(el('i', 'fxband'));   // レベルアップの かざり帯
     var mood = ev.up ? 'excited' : 'happy';
-    p.appendChild(html('div', null, charSVG({ stage: stageOf(ev.level), color: game.color, wear: game.wear, mood: mood })));
+    p.appendChild(html('div', null, mainSVG({ stage: stageOf(ev.level), color: game.color, wear: game.wear, mood: mood })));
     var gx = el('div', 'gx');
     if (ev.up) {
       gx.textContent = 'レベルアップ！ Lv.' + ev.up;
       var st = stageOf(ev.level), nx = STAGES[st + 1];
-      gx.appendChild(el('small', null, st > stageOf(ev.level - 1) ? game.name + 'が ' + STAGES[st][0] + 'に なった！' : '+' + ev.xp + 'ポイント' + (nx ? '　Lv.' + nx[1] + 'で ' + nx[0] + 'に なるよ' : '')));
+      gx.appendChild(el('small', null, st > stageOf(ev.level - 1) ? mainName() + 'が ' + stageLabel(st) + 'に なった！' : '+' + ev.xp + 'ポイント' + (nx ? '　Lv.' + nx[1] + 'で ' + stageLabel(st + 1) + 'に なるよ' : '')));
     } else { gx.textContent = '+' + ev.xp + ' ポイント'; var lv = levelOf(); gx.appendChild(el('small', null, 'Lv.' + lv.level + '　つぎまで あと ' + (lv.need - lv.into))); }
     p.appendChild(gx);
     if (ev.lines && ev.lines.length > 1) {
@@ -2735,12 +3513,28 @@
       p.appendChild(ul);
     }
     var tags = el('div', 'gtags');
-    ev.mates.forEach(function (m) { tags.appendChild(html('span', 'badge', '🤝 なかまが ふえた！「' + m.name + '」')); });
+    ev.mates.forEach(function (m) { tags.appendChild(html('span', 'badge', '<svg viewBox="0 0 200 200" aria-hidden="true">' + mateInner(m) + '</svg>🤝「' + m.name + '」が なかまに なった！')); });
+    if (heroOn() && ev.up) {
+      DRESS_PARTS.forEach(function (pt) { pt[1].forEach(function (x) { if (x[2] > ev.from && x[2] <= ev.level) tags.appendChild(html('span', 'badge', '👗 きせかえ ' + pt[2] + '「' + x[1] + '」')); }); });
+    }
     ev.badges.forEach(function (b) { tags.appendChild(html('span', 'badge', medalPic(b) + ' メダル「' + b.name + '」')); });
     ev.decor.forEach(function (d) { tags.appendChild(html('span', 'badge', '🛋 へやに「' + d.name + '」が ふえた')); });
     if (ev.star) tags.appendChild(html('span', 'badge', '⭐ ★が ' + ev.star + 'こに なった！'));
     if (tags.children.length) p.appendChild(tags);
-    if (ev.badges.length && cute()) p.appendChild(html('div', 'fxwrap', charSVG({ stage: stageOf(ev.level), color: game.color, wear: game.wear, mood: 'excited' })));   // メダルを もらった ときだけ
+    if (ev.badges.length) p.appendChild(html('div', 'fxwrap fxmedal', suzuImg('medal')));   // メダルを もらった ときだけ 出す
+    if (sc) {   // きょうの あいぼうが ひとこと（まるつけの あとだけ）
+      var b = buddyOf(todayKey());
+      if (b) {
+        var miss = sc.total - sc.score, say = miss === 0 ? pick(BUDDY_ALL) : miss <= 2 ? pick(BUDDY_SOME) : pick(BUDDY_FEW);
+        var bd = el('div', 'buddy');
+        bd.appendChild(html('div', 'bface', '<svg class="char" viewBox="0 0 200 200" aria-hidden="true">' + buddyInner(b) + '</svg>'));
+        var bt = el('div', 'btxt');
+        bt.appendChild(el('b', null, say));
+        bt.appendChild(el('small', null, b.name + (b.own ? '' : '（きょうは あそびに きた）') + '　いっしょに ' + buddyCount(b.id) + 'かいめ'));
+        bd.appendChild(bt);
+        p.appendChild(bd);
+      }
+    }
     var nrl = nextRewardLine(); if (nrl) p.appendChild(html('div', 'nextrw', nrl));
     p.appendChild(btn('linkbtn', 'マイルームを 見る →', function () { renderGrow(); show('grow'); }));
     if (ev.up) for (var i = 0; i < 18; i++) { var c = el('i', 'confetti'); c.style.left = (5 + Math.random() * 90) + '%'; c.style.background = COLORS[i % COLORS.length]; c.style.animationDelay = (Math.random() * .6) + 's'; p.appendChild(c); }
@@ -2757,16 +3551,25 @@
     setTimeout(function () { t.remove(); }, 3200);
   }
   var actx = null;
+  var O_NOTES = [523, 587, 659, 698, 784];   // ○が つづくほど 1つずつ 高い 音
+  function audioWake() { try { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = actx || new AC(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
   function chime(kind) {
     if (!game || game.sound === false) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       actx = actx || new AC(); var now = actx.currentTime;
-      var notes = kind === 'up' ? [523, 659, 784, 1047] : kind === 'all' ? [523, 587, 659, 698, 784] : [784, 1047];
+      var soft = kind.charAt(0) === 'o' && kind.length === 2;
+      var notes = soft ? [O_NOTES[Math.min(4, Math.max(1, parseInt(kind.slice(1), 10) || 1) - 1)]]
+        : kind === 'up' ? [523, 659, 784, 1047]
+        : kind === 'perfect' ? [523, 659, 784, 1047, 1319]
+        : kind === 'fixed' ? [659, 784, 1047]
+        : kind === 'best' ? [784, 1047, 1319]
+        : [784, 1047];
+      var gap = soft ? 0 : .12, vol = soft ? 0.10 : 0.25, len = soft ? .14 : .3;
       notes.forEach(function (f, i) {
         var o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, now + i * .12); g.gain.exponentialRampToValueAtTime(0.25, now + i * .12 + .02); g.gain.exponentialRampToValueAtTime(0.0001, now + i * .12 + .3);
-        o.connect(g); g.connect(actx.destination); o.start(now + i * .12); o.stop(now + i * .12 + .32);
+        g.gain.setValueAtTime(0.0001, now + i * gap); g.gain.exponentialRampToValueAtTime(vol, now + i * gap + .02); g.gain.exponentialRampToValueAtTime(0.0001, now + i * gap + len);
+        o.connect(g); g.connect(actx.destination); o.start(now + i * gap); o.stop(now + i * gap + len + .02);
       });
     } catch (e) {}
   }
@@ -2786,8 +3589,24 @@
     hungry: ['おなか すいた…', 'ひさしぶり！ まってたよ', 'もんだいを 食べたいな'],
     excited: ['レベルアップ！ やったー！', 'つよく なった！']
   };
-  var MATE_LINES = ['いっしょに がんばろう！', 'ここ むずかしいね', 'つぎは なにを やる？', 'すごいね！', 'ぼくも やる！'];
-  function line(m) { var a = LINES[m] || LINES.normal; return a[Math.floor(Math.random() * a.length)]; }
+  var MATE_LINES = ['いっしょに がんばろう！', 'ここ むずかしいね', 'つぎは なにを やる？', 'すごいね！', 'ぼくも やる！',
+    'きょうも 来たんだね', 'その ちょうし！', 'あとで あそぼう', 'ぼく、見てたよ', 'じょうずに なったね',
+    'つかれたら やすもう', 'きょうは なに する？', 'いっしょなら できるよ', 'その えんぴつ いいね', 'まるつけ たのしみ',
+    'きのうより すごい', 'ゆっくりでも いいよ', 'なかまが ふえて うれしい', 'また あした ね', 'えらいなあ'];
+  var BUDDY_ALL = ['ぜんぶ ○！ かっこよかった', 'すごい！ わたしも うれしい', 'ぜんぶ あってる。やったね！', 'むずかしかったのに すごい'];
+  var BUDDY_SOME = ['○が たくさん！ いいね', 'おしかった！ つぎ いっしょに やろう', 'よく がんばったね', 'ここまで できたら じゅうぶん'];
+  var BUDDY_FEW = ['なおしも いっしょに やろう', 'ゆっくりで だいじょうぶ', 'いっしょに 見て みよう', 'きょうも やったね。えらい'];
+  function buddyOf(k) {   // きょう となりに いる なかま（毎日 かわる）
+    if (!cute()) return null;   // キャラを 出さない 学年には あいぼうも 出さない
+    var pool = MATES.slice();
+    if (heroOn()) pool.push({ id: 'dori', name: game.name, dori: true });
+    if (!pool.length) return null;
+    var m = pool[hashStr(k + '|buddy') % pool.length];
+    return { id: m.id, name: m.name, m: m, dori: !!m.dori, own: m.dori ? true : !!game.mates[m.id] };
+  }
+  function buddyInner(b) { return b.dori ? doriInner(stageOf(levelOf().level), 'happy') : mateInner(b.m); }
+  function buddyCount(id) { return (game.buddyN && game.buddyN[id]) || 0; }
+  function line(m) { var L = heroOn() ? HERO_LINES : LINES, a = L[m] || L.normal; return a[Math.floor(Math.random() * a.length)]; }
 
   // ドリまる／なかま の 絵（中身）。stage 0..4, mood, wear, sp（なかまの しゅるい）
   function charInner(o) {
@@ -2840,12 +3659,237 @@
     else out += '<path d="M' + (cx - 6) + ' ' + my + ' q6 6 12 0" fill="none" stroke="#2b2620" stroke-width="3" stroke-linecap="round"/>';
     if (w.glasses) out += '<circle cx="' + (cx - ex) + '" cy="' + ey + '" r="12" fill="none" stroke="#333" stroke-width="2.5"/><circle cx="' + (cx + ex) + '" cy="' + ey + '" r="12" fill="none" stroke="#333" stroke-width="2.5"/><path d="M' + (cx - ex + 12) + ' ' + ey + ' h' + (2 * ex - 24) + '" stroke="#333" stroke-width="2.5"/>';
     if (w.star && st) out += '<path transform="translate(' + cx + ' ' + (cy + r * .45) + ') scale(1.3)" d="M0 -9 l2.6 6 6.4.6 -4.8 4.3 1.5 6.3 -5.7 -3.4 -5.7 3.4 1.5 -6.3 -4.8 -4.3 6.4 -.6z" fill="#ffd166" stroke="#e6a100" stroke-width="1"/>';
-    if (w.ribbon) out += '<g transform="translate(' + (cx + (st ? r * .68 : 40)) + ' ' + (top + 10) + ')"><path d="M0 0 l-16 -10 v20z M0 0 l16 -10 v20z" fill="#f06b8a"/><circle r="4" fill="#d94b6b"/></g>';
+    var acc = o.accColor || '#f06b8a';
+    if (w.scarf) { var sy = st ? cy + r * .5 : 150, sw2 = st ? r * .86 : 46; out += '<path d="M' + (cx - sw2) + ' ' + sy + ' Q' + cx + ' ' + (sy + 16) + ' ' + (cx + sw2) + ' ' + sy + '" stroke="' + acc + '" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M' + (cx + 12) + ' ' + (sy + 6) + ' l4 26 12 -2 -4 -24z" fill="' + acc + '"/><path d="M' + (cx + 15) + ' ' + (sy + 28) + ' h11" stroke="#fff" stroke-width="2" opacity=".6"/>'; }
+    if (w.bowtie) out += '<g transform="translate(' + cx + ' ' + (st ? cy + r * .72 : 164) + ')"><path d="M0 0 l-15 -9 v18z M0 0 l15 -9 v18z" fill="' + acc + '"/><circle r="4" fill="' + shade(acc, -40) + '"/></g>';
+    if (w.flower) { var fx = cx - (st ? r * .62 : 36), fy = top + 12; [0, 72, 144, 216, 288].forEach(function (a) { var ra = a * Math.PI / 180; out += '<circle cx="' + (fx + 6.5 * Math.cos(ra)).toFixed(1) + '" cy="' + (fy + 6.5 * Math.sin(ra)).toFixed(1) + '" r="5.5" fill="' + acc + '"/>'; }); out += '<circle cx="' + fx + '" cy="' + fy + '" r="3.8" fill="#ffd166"/>'; }
+    if (w.ribbon) out += '<g transform="translate(' + (cx + (st ? r * .68 : 40)) + ' ' + (top + 10) + ')"><path d="M0 0 l-16 -10 v20z M0 0 l16 -10 v20z" fill="' + acc + '"/><circle r="4" fill="' + shade(acc, -35) + '"/></g>';
     if (w.hat) out += '<path d="M' + (cx - 30) + ' ' + (top + 6) + ' L' + cx + ' ' + (top - 44) + ' L' + (cx + 30) + ' ' + (top + 6) + ' Z" fill="#e2574c"/><ellipse cx="' + cx + '" cy="' + (top + 6) + '" rx="34" ry="7" fill="#fff"/><circle cx="' + cx + '" cy="' + (top - 44) + '" r="7" fill="#fff"/>';
     if (w.crown) out += '<path d="M' + (cx - 26) + ' ' + (top + 4) + ' l0 -22 12 10 14 -18 14 18 12 -10 0 22z" fill="#ffd166" stroke="#e6a100" stroke-width="2" stroke-linejoin="round"/>';
     return out;
   }
   function charSVG(o) { return '<svg class="char" viewBox="0 0 200 200" aria-hidden="true">' + charInner(o) + '</svg>'; }
+  // しゅじんこう（女の子）／ひとの なかま の 絵（中身）。viewBox 200×200
+  // o: { hair, hairColor, dress, dressColor, skin, shoes, shoesColor, bag, bagColor, hairAcc, accColor, neck, stage, mood, wear }
+  var STAR_D = 'M0 -9 l2.6 6 6.4.6 -4.8 4.3 1.5 6.3 -5.7 -3.4 -5.7 3.4 1.5 -6.3 -4.8 -4.3 6.4 -.6z';
+  function bowSVG(x, y, rot, sc, c) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + sc + ')"><path d="M0 0 l-17 -11 v22z M0 0 l17 -11 v22z" fill="' + c + '"/><circle r="4.5" fill="' + shade(c, -35) + '"/></g>'; }
+  function heroInner(o) {
+    var hc = o.hairColor || '#6b4a2f', hd = shade(hc, -30), dc = o.dressColor || '#f49ac1', dd = shade(dc, -35), dl = shade(dc, 55);
+    var sk = o.skin || '#fbe0cc', skd = shade(sk, -28), w = o.wear || {}, m = o.mood || 'normal', st = o.stage || 0;
+    var hair = o.hair || 'long', dress = o.dress || 'onepiece', s = '';
+    var long = dress === 'princess' || dress === 'star';
+    var shoes = o.shoes || 'basic', shc = o.shoesColor || (dress === 'shorts' ? '#4b5b7a' : shade(dc, -55)), shd = shade(shc, -40);
+    var bag = o.bag || 'none', bc = o.bagColor || '#e2574c', bd = shade(bc, -45);
+    var ha = o.hairAcc || (w.ribbon ? 'ribbon' : 'none'), ac = o.accColor || '#f06b8a', neck = o.neck || 'none';
+    // うしろの かざり（マント・かみの うしろ）
+    if (w.cape) s += '<path d="M72 128 Q46 170 50 190 L150 190 Q154 170 128 128 Z" fill="#c0392f"/>';
+    if (hair === 'long') s += '<path d="M52 82 Q46 150 60 168 Q100 178 140 168 Q154 150 148 82 Z" fill="' + hc + '"/>';
+    if (hair === 'wavy') s += '<path d="M52 82 Q42 130 52 160 q8 12 16 4 q8 12 16 4 q8 12 16 4 q8 12 16 4 q8 12 16 4 q8 12 16 -4 Q158 130 148 82 Z" fill="' + hc + '"/>';
+    if (hair === 'bob') s += '<path d="M50 84 Q46 124 58 132 L142 132 Q154 124 150 84 Z" fill="' + hc + '"/>';
+    if (hair === 'pony') s += '<path d="M132 50 Q182 52 172 112 Q168 140 150 152 Q164 118 150 84 Q144 66 132 50 Z" fill="' + hc + '"/><path d="M52 82 Q50 104 58 114 L62 84 Z M148 82 Q150 104 142 114 L138 84 Z" fill="' + hc + '"/><circle cx="140" cy="54" r="7.5" fill="' + dc + '"/>';
+    if (hair === 'twin') s += '<ellipse cx="40" cy="112" rx="17" ry="38" fill="' + hc + '" transform="rotate(14 40 112)"/><ellipse cx="160" cy="112" rx="17" ry="38" fill="' + hc + '" transform="rotate(-14 160 112)"/><path d="M52 82 Q50 104 58 114 L62 84 Z M148 82 Q150 104 142 114 L138 84 Z" fill="' + hc + '"/><circle cx="52" cy="74" r="8" fill="' + dc + '"/><circle cx="148" cy="74" r="8" fill="' + dc + '"/>';
+    if (hair === 'odango') s += '<circle cx="66" cy="38" r="17" fill="' + hc + '"/><circle cx="134" cy="38" r="17" fill="' + hc + '"/><path d="M52 44 q-4 -10 6 -16 M148 44 q4 -10 -6 -16" stroke="' + hd + '" stroke-width="2" fill="none" opacity=".5"/>';
+    if (ha === 'bigbow') s += '<g transform="translate(100 34)"><path d="M0 0 Q-30 -30 -46 -8 Q-44 16 0 0 Z M0 0 Q30 -30 46 -8 Q44 16 0 0 Z" fill="' + ac + '"/><path d="M-4 2 l-14 26 8 -2 4 8z M4 2 l14 26 -8 -2 -4 8z" fill="' + shade(ac, -30) + '"/></g>';
+    // せなかの バッグ（リュック・ランドセル）
+    if (bag === 'backpack') s += '<rect x="64" y="116" width="72" height="52" rx="14" fill="' + bc + '"/>';
+    if (bag === 'randoseru') s += '<rect x="60" y="112" width="80" height="62" rx="12" fill="' + bc + '"/><rect x="60" y="112" width="80" height="16" rx="8" fill="' + bd + '"/>';
+    // うで・あし
+    s += '<ellipse cx="66" cy="148" rx="8" ry="17" fill="' + sk + '" transform="rotate(16 66 148)"/><ellipse cx="134" cy="148" rx="8" ry="17" fill="' + sk + '" transform="rotate(-16 134 148)"/>';
+    if (!long) s += '<rect x="85" y="164" width="10" height="24" rx="4" fill="' + sk + '"/><rect x="105" y="164" width="10" height="24" rx="4" fill="' + sk + '"/>';
+    var shoeSVG = function (tip) {   // tip: ながい ドレスの すそから つまさきだけ 出す
+      var y = tip ? 195 : 191, out = '';
+      [[tip ? 86 : 89, -1], [tip ? 114 : 111, 1]].forEach(function (f) {
+        var x = f[0];
+        if (!tip && shoes === 'boots') out += '<rect x="' + (x - 6) + '" y="172" width="12" height="18" rx="3" fill="' + shc + '"/>';
+        if (shoes === 'glass') { out += '<ellipse cx="' + x + '" cy="' + y + '" rx="10" ry="5.5" fill="#d8f0ff" stroke="#9fd0f0" stroke-width="1.5"/><path d="M' + (x - 5) + ' ' + (y - 2) + ' h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'; return; }
+        if (shoes === 'sandal') { out += '<ellipse cx="' + x + '" cy="' + (y + 2) + '" rx="10" ry="3.5" fill="' + shc + '"/><path d="M' + (x - 7) + ' ' + (y - 1) + ' h14 M' + (x - 5) + ' ' + (y - 4) + ' h10" stroke="' + shc + '" stroke-width="2.4" stroke-linecap="round"/>'; return; }
+        out += '<ellipse cx="' + x + '" cy="' + y + '" rx="10" ry="5.5" fill="' + shc + '"/>';
+        if (shoes === 'sneaker') out += '<path d="M' + (x - 10) + ' ' + (y + 2) + ' q10 5 20 0" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M' + (x - 3) + ' ' + (y - 3) + ' l4 2 M' + (x + 1) + ' ' + (y - 4) + ' l4 2" stroke="#fff" stroke-width="1.6"/>';
+        if (shoes === 'strap' && !tip) out += '<path d="M' + (x - 6) + ' 184 h12" stroke="' + shc + '" stroke-width="3"/>';
+        if (shoes === 'ribbonshoe') out += bowSVG(x + f[1] * 2, y - 3, 0, .32, ac);
+        if (shoes === 'basic') out += '<ellipse cx="' + (x - 3) + '" cy="' + (y - 2) + '" rx="3.5" ry="1.6" fill="#fff" opacity=".45"/>';
+      });
+      return out;
+    };
+    if (!long) s += shoeSVG(false);
+    // ふく
+    if (dress === 'onepiece') {
+      s += '<path d="M80 122 L120 122 L142 176 Q100 184 58 176 Z" fill="' + dc + '"/><path d="M88 122 L100 136 L112 122 Z" fill="#fff"/><circle cx="100" cy="150" r="3" fill="#fff"/><circle cx="100" cy="162" r="3" fill="#fff"/>';
+    } else if (dress === 'frill') {
+      s += '<path d="M82 122 L118 122 L122 146 L78 146 Z" fill="#fff"/><path d="M76 146 L124 146 L144 172 L56 172 Z" fill="' + dc + '"/>';
+      for (var f = 0; f < 6; f++) s += '<circle cx="' + (62 + f * 15.2) + '" cy="175" r="8" fill="' + dl + '"/>';
+      s += '<path d="M100 146 l-12 -7 v14z M100 146 l12 -7 v14z" fill="' + dd + '"/><circle cx="100" cy="146" r="3.5" fill="' + dd + '"/>';
+    } else if (dress === 'sailor') {
+      s += '<path d="M80 122 L120 122 L124 150 L76 150 Z" fill="#fff"/><path d="M80 122 L100 142 L120 122 L126 132 L100 150 L74 132 Z" fill="' + dd + '"/><path d="M95 142 l5 12 5 -12z" fill="#e2574c"/>';
+      s += '<path d="M76 150 L124 150 L142 176 L58 176 Z" fill="' + dc + '"/><path d="M86 152 L80 176 M100 152 V177 M114 152 L120 176" stroke="' + dd + '" stroke-width="1.6"/>';
+    } else if (dress === 'party') {
+      s += '<path d="M84 122 L116 122 L118 146 L82 146 Z" fill="' + dc + '"/><path d="M82 146 Q52 160 46 180 Q100 192 154 180 Q148 160 118 146 Z" fill="' + dc + '"/><path d="M82 146 Q66 162 64 182 Q100 190 136 182 Q134 162 118 146 Z" fill="' + dl + '" opacity=".55"/>';
+      s += '<rect x="80" y="142" width="40" height="7" rx="3" fill="' + dd + '"/><circle cx="100" cy="145.5" r="5" fill="#ffd166"/>';
+    } else if (dress === 'yukata') {
+      s += '<path d="M78 122 L122 122 L130 184 L70 184 Z" fill="' + dc + '"/><path d="M86 122 L104 150 M114 122 L100 142" stroke="#fff" stroke-width="3"/><rect x="74" y="146" width="52" height="11" fill="#ffd166"/><path d="M122 150 l14 -8 v18z" fill="#ffd166"/>';
+      [[86, 168], [112, 174], [96, 130]].forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#fff" opacity=".8"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.6" fill="' + dd + '"/>'; });
+    } else if (long) {   // princess / star（あしまで とどく ドレス）
+      s += '<path d="M84 122 L116 122 L118 146 L82 146 Z" fill="' + dc + '"/><path d="M82 146 Q56 166 44 190 Q100 198 156 190 Q144 166 118 146 Z" fill="' + dc + '"/>';
+      for (var p2 = 0; p2 < 7; p2++) s += '<circle cx="' + (50 + p2 * 16.7) + '" cy="191" r="7" fill="' + (dress === 'star' ? '#fff8d6' : '#fff') + '"/>';
+      s += '<path d="M82 146 q18 10 36 0" stroke="' + dd + '" stroke-width="3" fill="none"/>';
+      if (dress === 'star') [[70, 172], [100, 160], [128, 176], [88, 184], [116, 186]].forEach(function (p) { s += '<path transform="translate(' + p[0] + ' ' + p[1] + ') scale(.55)" d="' + STAR_D + '" fill="#ffd166"/>'; });
+      else [[72, 176], [100, 168], [128, 178]].forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.4" fill="#fff"/>'; });
+      s += shoeSVG(true);
+    } else if (dress === 'shorts') {
+      s += '<path d="M78 122 L122 122 L126 156 L74 156 Z" fill="' + dc + '"/><path d="M76 154 L124 154 L126 172 L103 172 L100 162 L97 172 L74 172 Z" fill="#4b5b7a"/>';
+    }
+    // そでの ふくらみ
+    var sl = dress === 'princess' || dress === 'star' || dress === 'party' ? 13 : 10, slc = dress === 'sailor' || dress === 'frill' ? '#fff' : dc;
+    if (dress !== 'yukata') s += '<circle cx="76" cy="128" r="' + sl + '" fill="' + slc + '"/><circle cx="124" cy="128" r="' + sl + '" fill="' + slc + '"/>';
+    else s += '<path d="M78 122 L58 150 L74 156 L84 132 Z M122 122 L142 150 L126 156 L116 132 Z" fill="' + dc + '"/>';
+    if (w.star) s += '<path transform="translate(100 134) scale(.9)" d="' + STAR_D + '" fill="#ffd166" stroke="#e6a100" stroke-width="1"/>';
+    // まえの バッグ
+    if (bag === 'backpack' || bag === 'randoseru') s += '<path d="M84 120 Q80 138 84 160 M116 120 Q120 138 116 160" stroke="' + bd + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    if (bag === 'pochette') s += '<path d="M82 122 Q108 146 140 162" stroke="' + bd + '" stroke-width="2.6" fill="none"/><rect x="130" y="156" width="24" height="19" rx="6" fill="' + bc + '"/><path d="M130 163 q12 7 24 0" stroke="' + bd + '" stroke-width="2" fill="none"/><circle cx="142" cy="166" r="2" fill="#ffd166"/>';
+    if (bag === 'tote') s += '<path d="M138 170 Q146 150 154 170" stroke="' + bd + '" stroke-width="3" fill="none"/><path d="M132 170 h28 l-3 24 h-22 z" fill="' + bc + '"/><path d="M136 178 h20" stroke="#fff" stroke-width="2" opacity=".6"/>';
+    if (bag === 'heart') s += '<path d="M140 168 Q146 150 152 168" stroke="' + bd + '" stroke-width="2.6" fill="none"/><path d="M146 196 C126 182 128 166 139 166 C143 166 146 170 146 172 C146 170 149 166 153 166 C164 166 166 182 146 196 Z" fill="' + bc + '"/>';
+    if (bag === 'basket') s += '<path d="M136 172 Q147 150 158 172" stroke="#a97747" stroke-width="3" fill="none"/><path d="M132 172 h30 l-4 20 h-22 z" fill="#e2b96f"/><path d="M134 178 h26 M135 184 h24" stroke="#a97747" stroke-width="1.4"/>' + bowSVG(147, 173, 0, .35, bc);
+    if (bag === 'star') s += '<path d="M140 168 Q147 150 154 168" stroke="' + bd + '" stroke-width="2.6" fill="none"/><path transform="translate(147 182) scale(1.7)" d="' + STAR_D + '" fill="' + bc + '" stroke="' + bd + '" stroke-width=".8"/>';
+    // くび・かお
+    s += '<rect x="94" y="112" width="12" height="14" fill="' + skd + '"/>';
+    s += '<circle cx="100" cy="80" r="44" fill="' + sk + '"/>';
+    if (neck === 'heart') s += '<path d="M88 122 Q100 136 112 122" stroke="#d9b44a" stroke-width="1.5" fill="none"/><path d="M100 140 C94 136 94 131 97 131 C98.5 131 100 132.5 100 133 C100 132.5 101.5 131 103 131 C106 131 106 136 100 140 Z" fill="#e2574c"/>';
+    if (neck === 'pearl') for (var pe = 0; pe < 7; pe++) { var t = pe / 6, px = 86 + t * 28, py = 123 + Math.sin(t * Math.PI) * 11; s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="2.4" fill="#fff" stroke="#d6cfc2" stroke-width=".8"/>'; }
+    if (neck === 'star') s += '<path d="M88 122 Q100 136 112 122" stroke="#d9b44a" stroke-width="1.5" fill="none"/><path transform="translate(100 137) scale(.62)" d="' + STAR_D + '" fill="#ffd166" stroke="#e6a100" stroke-width="1.2"/>';
+    // まえがみ（かみの 上）
+    if (hair === 'short') s += '<path d="M56 86 Q50 30 100 30 Q150 30 144 86 Q140 62 124 56 Q112 68 96 60 Q80 70 66 62 Q58 70 56 86 Z" fill="' + hc + '"/>';
+    else s += '<path d="M54 92 Q46 28 100 28 Q154 28 146 92 Q142 66 128 56 Q118 72 100 62 Q84 74 70 58 Q58 68 54 92 Z" fill="' + hc + '"/>';
+    s += '<path d="M72 44 q16 -10 34 -8" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".35"/>';
+    // め
+    var eye = function (x) {
+      var y = 86;
+      if (m === 'sleep') return '<path d="M' + (x - 8) + ' ' + y + ' q8 7 16 0" fill="none" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>';
+      if (m === 'happy') return '<path d="M' + (x - 8) + ' ' + (y + 2) + ' q8 -10 16 0" fill="none" stroke="#3a2a22" stroke-width="3.2" stroke-linecap="round"/>';
+      if (m === 'excited') return '<path transform="translate(' + x + ' ' + y + ')" d="' + STAR_D + '" fill="#e6a100"/>';
+      if (m === 'hungry') return '<ellipse class="eye" cx="' + x + '" cy="' + (y + 2) + '" rx="6" ry="4" fill="#3a2a22"/>';
+      return '<g class="eye"><ellipse cx="' + x + '" cy="' + y + '" rx="6.5" ry="8.5" fill="#3a2a22"/><circle cx="' + (x + 2) + '" cy="' + (y - 3.5) + '" r="2.6" fill="#fff"/><circle cx="' + (x - 2) + '" cy="' + (y + 3) + '" r="1.2" fill="#fff" opacity=".8"/></g>';
+    };
+    s += eye(82) + eye(118);
+    if (m !== 'sleep' && m !== 'happy') s += '<path d="M74 76 q5 -3 10 -1 M116 75 q5 -2 10 1" stroke="#3a2a22" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".6"/>';
+    s += '<ellipse cx="70" cy="100" rx="8" ry="5" fill="#f4a0a0" opacity=".6"/><ellipse cx="130" cy="100" rx="8" ry="5" fill="#f4a0a0" opacity=".6"/>';
+    if (m === 'happy') s += '<path d="M92 102 q8 9 16 0" fill="#e8776f" stroke="#3a2a22" stroke-width="2" stroke-linejoin="round"/>';
+    else if (m === 'excited') s += '<ellipse cx="100" cy="106" rx="6" ry="7" fill="#3a2a22"/><ellipse cx="100" cy="109" rx="3.5" ry="3" fill="#e8776f"/>';
+    else if (m === 'hungry') s += '<path d="M93 106 q3.5 -3 7 0 q3.5 3 7 0" fill="none" stroke="#3a2a22" stroke-width="2.4" stroke-linecap="round"/>';
+    else if (m === 'sleep') s += '<ellipse cx="100" cy="106" rx="3" ry="2.4" fill="#3a2a22" opacity=".7"/>';
+    else s += '<path d="M94 103 q6 5 12 0" fill="none" stroke="#3a2a22" stroke-width="2.4" stroke-linecap="round"/>';
+    // アクセサリー・かみかざり
+    if (w.glasses) s += '<circle cx="82" cy="86" r="12" fill="none" stroke="#6b3d8f" stroke-width="2.4"/><circle cx="118" cy="86" r="12" fill="none" stroke="#6b3d8f" stroke-width="2.4"/><path d="M94 86 h12" stroke="#6b3d8f" stroke-width="2.4"/>';
+    if (ha === 'ribbon') s += bowSVG(132, 42, 18, 1, ac);
+    if (ha === 'sideribbon') s += bowSVG(58, 58, -24, .78, ac) + bowSVG(142, 58, 24, .78, ac);
+    if (ha === 'kachusha') s += '<path d="M58 66 Q60 26 100 24 Q140 26 142 66" stroke="' + ac + '" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M76 34 Q100 24 124 34" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>';
+    if (ha === 'flower') { [0, 72, 144, 216, 288].forEach(function (a) { var r = a * Math.PI / 180; s += '<circle cx="' + (134 + 7 * Math.cos(r)).toFixed(1) + '" cy="' + (46 + 7 * Math.sin(r)).toFixed(1) + '" r="6" fill="' + ac + '"/>'; }); s += '<circle cx="134" cy="46" r="4" fill="#ffd166"/>'; }
+    if (ha === 'starpin') s += '<path transform="translate(126 42) scale(.9)" d="' + STAR_D + '" fill="' + ac + '" stroke="' + shade(ac, -40) + '" stroke-width="1"/><path transform="translate(141 56) scale(.65)" d="' + STAR_D + '" fill="' + ac + '" stroke="' + shade(ac, -40) + '" stroke-width="1"/>';
+    if (w.hat) s += '<ellipse cx="100" cy="38" rx="60" ry="11" fill="#f6e3b4"/><path d="M68 38 Q70 6 100 6 Q130 6 132 38 Z" fill="#f6e3b4"/><path d="M69 30 h62" stroke="#e2574c" stroke-width="6"/>';
+    if (w.crown) s += '<path d="M76 36 l4 -18 10 10 10 -16 10 16 10 -10 4 18 Q100 42 76 36 Z" fill="#ffe08a" stroke="#e6a100" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="24" r="3.5" fill="#f06b8a"/>';
+    // きらきら（レベルが 上がると ふえる）
+    var tw = st >= 6 ? [[30, 60], [170, 54], [22, 140], [178, 150], [100, 14]] : st >= 5 ? [[30, 60], [170, 54], [178, 150]] : st >= 3 ? [[170, 54], [28, 120]] : [];
+    tw.forEach(function (p) { s += '<path transform="translate(' + p[0] + ' ' + p[1] + ') scale(.75)" d="' + STAR_D + '" fill="#ffd166" stroke="#e6a100" stroke-width="1"/>'; });
+    return s;
+  }
+
+  var HAIRS = [['long', 'ロング', 1], ['twin', 'ツインテール', 1], ['bob', 'ボブ', 1], ['pony', 'ポニーテール', 5], ['odango', 'おだんご', 12], ['wavy', 'ふわふわロング', 20], ['short', 'ショート', 1]];
+  var HAIR_COLORS = ['#6b4a2f', '#2b2620', '#a0673a', '#c98b4a', '#e9c46a', '#8a5a8f'];
+  var DRESSES = [['onepiece', 'ワンピース', 1], ['frill', 'フリルスカート', 3], ['sailor', 'セーラーふく', 7], ['party', 'パーティードレス', 15], ['yukata', 'ゆかた', 30], ['princess', 'プリンセスドレス', 45], ['star', 'ほしの ドレス', 70], ['shorts', 'Tシャツと ズボン', 1]];
+  var DRESS_COLORS = ['#f49ac1', '#7ec8e3', '#c9a3ff', '#8fd18f', '#ffb27a', '#e2574c', '#4d6fb0', '#f4c14d'];
+  var SHOES = [['basic', 'ローファー', 1], ['sneaker', 'スニーカー', 1], ['strap', 'ストラップシューズ', 4], ['sandal', 'サンダル', 9], ['boots', 'ブーツ', 14], ['ribbonshoe', 'リボンの くつ', 22], ['glass', 'ガラスの くつ', 50]];
+  var BAGS = [['none', 'なし', 1], ['randoseru', 'ランドセル', 1], ['pochette', 'ポシェット', 2], ['tote', 'トートバッグ', 6], ['backpack', 'リュック', 10], ['heart', 'ハートの バッグ', 16], ['basket', 'かごバッグ', 25], ['star', 'ほしの バッグ', 40]];
+  var HAIR_ACCS = [['none', 'なし', 1], ['ribbon', 'リボン', 1], ['sideribbon', 'りょうがわ リボン', 8], ['kachusha', 'カチューシャ', 11], ['flower', 'はなの かみかざり', 13], ['bigbow', 'おおきな リボン', 18], ['starpin', 'ほしの ピン', 35]];
+  var NECKS = [['none', 'なし', 1], ['heart', 'ハートの ネックレス', 9], ['pearl', 'パールの ネックレス', 20], ['star', 'ほしの ペンダント', 60]];
+  var ITEM_COLORS = ['#f06b8a', '#e2574c', '#ffb27a', '#f4c14d', '#8fd18f', '#7ec8e3', '#4d6fb0', '#c9a3ff', '#8a5a3c', '#2b2620', '#fffaf2'];
+  var DRESS_PARTS = [   // [key, データ, 名前]（レベルアップの おしらせ・つぎの ごほうび に つかう）
+    ['dress', DRESSES, 'ふく'], ['hair', HAIRS, 'かみがた'], ['hairAcc', HAIR_ACCS, 'かみかざり'], ['shoes', SHOES, 'くつ'], ['bag', BAGS, 'バッグ'], ['neck', NECKS, 'ネックレス']
+  ];
+  var dressTab = 'dress';
+  var HERO_STAGES = ['はじめまして', 'おしゃれ さん', 'きらきら さん', 'スター', 'きらめき スター', 'プリンセス', 'でんせつの プリンセス'];
+  var HERO_LINES = {
+    happy: ['きょうも がんばったね！', 'いっしょに できて たのしい！', 'つぎも いっしょに やろうね', 'みんなも よろこんでるよ'],
+    normal: ['きょうも いっしょに がんばろう！', 'どれから やる？', '1もんだけでも やってみよう', 'なかまが まってるよ'],
+    hungry: ['ひさしぶり！ まってたよ', 'また いっしょに べんきょう しよう', 'みんな あいたがってたよ'],
+    excited: ['レベルアップ！ やったー！', 'あたらしい ふくが きられるかも！']
+  };
+  function hero() {
+    if (!game.hero) game.hero = { on: true, name: kidName() || 'わたし', hair: 'long', hairColor: HAIR_COLORS[0], dress: 'onepiece', dressColor: DRESS_COLORS[0] };
+    var h = game.hero;
+    if (!h.v33) {   // v33: なまえを「すず」に（v32の はじめの なまえ だけ）・くつ／バッグ／かみかざり／ネックレス
+      if (!h.hairAcc) h.hairAcc = game.wear && game.wear.ribbon ? 'ribbon' : 'none';
+      if (!h.accColor) h.accColor = '#f06b8a';
+      if (!h.shoes) h.shoes = 'basic';
+      if (!h.shoesColor) h.shoesColor = '#8a5a3c';
+      if (!h.bag) h.bag = 'none';
+      if (!h.bagColor) h.bagColor = '#e2574c';
+      if (!h.neck) h.neck = 'none';
+      h.v33 = 1;
+    }
+    return h;
+  }
+  function heroOn() { return !!(game && cute() && hero().on); }
+  function mainName() { return heroOn() ? hero().name : game.name; }
+  function stageLabel(i) { return heroOn() ? HERO_STAGES[i] : STAGES[i][0]; }
+  function lvOpen(x) { return levelOf().level >= x[2]; }
+  function findIn(arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i][0] === id) return arr[i]; return arr[0]; }
+  function lookOpts(h, o, def) {   // すがた h → heroInner の オプション。def＝その子の はじめの すがた（ロックしない）
+    def = def || {};
+    var pick = function (arr, id, key) { var x = findIn(arr, id); return (lvOpen(x) || x[0] === def[key]) ? x[0] : (def[key] || arr[0][0]); }, w = {};
+    for (var k in (o.wear || {})) if (k !== 'ribbon') w[k] = o.wear[k];   // リボンは「かみかざり」で えらぶ
+    return { hair: pick(HAIRS, h.hair, 'hair'), hairColor: h.hairColor, dress: pick(DRESSES, h.dress, 'dress'), dressColor: h.dressColor,
+      shoes: pick(SHOES, h.shoes, 'shoes'), shoesColor: h.shoesColor, bag: pick(BAGS, h.bag, 'bag'), bagColor: h.bagColor,
+      hairAcc: pick(HAIR_ACCS, h.hairAcc, 'hairAcc'), accColor: h.accColor, neck: pick(NECKS, h.neck, 'neck'), stage: o.stage, mood: o.mood, wear: w };
+  }
+  function heroOpts(o) { return lookOpts(hero(), o); }
+  var DORI_MATE = { id: 'dori' };   // しゅじんこうが 女の子の ときの ドリまる
+  var ANIMAL_ACCS = [
+    { id: 'ribbon', name: 'リボン', need: 'さいしょから', ok: function () { return true; } },
+    { id: 'bowtie', name: 'ちょうネクタイ', need: 'さいしょから', ok: function () { return true; } },
+    { id: 'flower', lv: 3, name: 'はなの かざり', need: 'Lv.3', ok: function () { return levelOf().level >= 3; } },
+    { id: 'scarf', lv: 6, name: 'マフラー', need: 'Lv.6', ok: function () { return levelOf().level >= 6; } }
+  ];
+  function mateLook(m) {   // なかまの すがた（game.mateWear）
+    var mw = game.mateWear || (game.mateWear = {});
+    if (!mw[m.id]) {
+      var hm = m.human;
+      mw[m.id] = hm ? { hair: hm.hair, hairColor: hm.hairColor, dress: hm.dress, dressColor: hm.dressColor, hairAcc: hm.hairAcc || 'none', accColor: hm.accColor || '#f06b8a', shoes: 'basic', bag: hm.bag || 'none', bagColor: hm.bagColor || '#e2574c', neck: 'none', wear: {} }
+        : { wear: {}, accColor: '#f06b8a' };
+    }
+    if (!mw[m.id].wear) mw[m.id].wear = {};
+    return mw[m.id];
+  }
+  function doriInner(stage, mood) { var lk = mateLook(DORI_MATE); return charInner({ stage: stage, color: game.color, wear: lk.wear, accColor: lk.accColor, mood: mood }); }
+  function mainInner(o) { return heroOn() ? heroInner(heroOpts(o)) : charInner(o); }
+  // 絵の すず。pose は 9まい（stand/cheer/write/think/rest/morning/medal/sleep/face）
+  function suzuImg(pose, cls) {   // しゅじんこうが 女の子の ときは 絵、ドリまるの ときは ドリまる、キャラなしの 学年は 何も 出さない
+    if (!cute()) return '';
+    if (heroOn()) return '<img class="' + (cls || 'spose') + '" src="./img/suzu-' + pose + '.webp" alt="" loading="lazy">';
+    var mood = pose === 'cheer' || pose === 'medal' ? 'excited' : pose === 'think' || pose === 'sleep' ? 'normal' : 'happy';
+    return charSVG({ stage: stageOf(levelOf().level), color: game.color, wear: game.wear, mood: mood }).replace('class="char"', 'class="char ' + (cls || 'spose') + '"');
+  }
+  function syncFace() { var f = $('sface'); if (f) f.hidden = !(game && heroOn()); }
+  function suzuPose() {   // いまの ようすで ポーズを えらぶ（奨也の道の pose と 同じ 考え方）
+    var h = new Date().getHours(), k = todayKey(), td = sheetsOnDay(k);
+    if (h >= 21 || h < 6) return 'sleep';
+    if (td >= goals().day) return 'rest';
+    if (h < 10 && !game.morning[k]) return 'morning';
+    return td > 0 ? 'write' : 'stand';
+  }
+  function mainSVG(o) { return '<svg class="char" viewBox="0 0 200 200" aria-hidden="true">' + mainInner(o) + '</svg>'; }
+  function mateInner(m, gray) {   // なかまの 絵（どうぶつ／ひと）
+    if (m.human) {
+      var hm = m.human;
+      if (gray) return heroInner({ hair: hm.hair, hairColor: '#b9b1a1', dress: hm.dress, dressColor: '#cfc8b8', skin: '#e7e1d3', shoesColor: '#b9b1a1', mood: 'normal' });
+      var lk = mateLook(m);
+      return heroInner(lookOpts(lk, { mood: 'happy', wear: lk.wear }, hm));
+    }
+    if (gray) return charInner({ stage: 2, color: '#cfc8b8', sp: m.sp, mood: 'normal', wear: {} });
+    var la = mateLook(m);
+    return charInner({ stage: 2, color: m.color, sp: m.sp, mood: 'happy', wear: la.wear, accColor: la.accColor });
+  }
+  function mateCount() { return Object.keys(game.mates).length + (heroOn() ? 1 : 0); }   // しゅじんこうの ときは ドリまるも なかま
+  function accName(a) { return a.id === 'crown' && heroOn() ? 'ティアラ' : a.name; }
+
 
   // マイルーム の 絵。まど（じかんで 昼夜）・カレンダー・本だな（5まいで 1さつ）・つくえ・ドリまる・なかま・かざり
   var roomN = 0;
@@ -2875,14 +3919,16 @@
     if (d.clock) { var mn = new Date().getMinutes(), ha = ((h % 12) + mn / 60) * 30, ma = mn * 6; s += '<circle cx="530" cy="72" r="21" fill="#fff" stroke="#6f695d" stroke-width="3"/><path d="M530 72 l' + (11 * Math.sin(ha * Math.PI / 180)) + ' ' + (-11 * Math.cos(ha * Math.PI / 180)) + '" stroke="#2b2620" stroke-width="3" stroke-linecap="round"/><path d="M530 72 l' + (16 * Math.sin(ma * Math.PI / 180)) + ' ' + (-16 * Math.cos(ma * Math.PI / 180)) + '" stroke="#2b2620" stroke-width="2" stroke-linecap="round"/>'; }
     s += '<rect x="560" y="60" width="72" height="190" fill="#b98a58"/>';
     [100, 150, 200].forEach(function (y) { s += '<rect x="560" y="' + y + '" width="72" height="6" fill="#8f6a3e"/>'; });
-    var books = Math.min(21, Math.floor(game.sets / 5));
-    for (var b = 0; b < books; b++) { var sh = Math.floor(b / 7), bx = 566 + (b % 7) * 9, by = 62 + sh * 50 + (b % 3) * 2; s += '<rect x="' + bx + '" y="' + by + '" width="8" height="' + (36 - (b % 3) * 2) + '" rx="1" fill="' + COLORS[(b * 5) % 6] + '"/>'; }
+    var books = Math.min(42, Math.floor(game.sets / 5)), wideB = books <= 21, perB = wideB ? 7 : 14, bwB = wideB ? 8 : 4, gapB = wideB ? 9 : 4.7;
+    for (var b = 0; b < books; b++) { var sh = Math.floor(b / perB), bx = 566 + (b % perB) * gapB, by = 62 + sh * 50 + (b % 3) * 2; s += '<rect x="' + bx.toFixed(1) + '" y="' + by + '" width="' + bwB + '" height="' + (36 - (b % 3) * 2) + '" rx="1" fill="' + COLORS[(b * 5) % 6] + '"/>'; }
+    var walk = Math.min(90, Math.floor(game.sets / 5));   // あるいた 道（5まいごとに 1こ・ずっと のびる）
+    for (var wk = 0; wk < walk; wk++) { var wr = Math.floor(wk / 30), wx = 14 + (wk % 30) * 21, wy = 354 - wr * 10; s += '<circle cx="' + wx + '" cy="' + wy + '" r="3.2" fill="#c9a36f" opacity=".85"/>'; }
     if (d.plant) s += '<path d="M28 215 h34 l-4 36 h-26z" fill="#c76b4a"/><ellipse cx="45" cy="205" rx="14" ry="24" fill="#5fae5f" transform="rotate(-20 45 205)"/><ellipse cx="50" cy="200" rx="12" ry="26" fill="#6cbf6c" transform="rotate(20 50 200)"/>';
     // いす → ドリまる → つくえ の じゅんに 描く（顔が かくれないように）
     var pose = (h >= 21 || h < 6) ? 'sleep' : (sheetsOnDay(todayKey()) >= goals().day ? 'rest' : 'study');
     s += '<rect x="406" y="152" width="88" height="58" rx="10" fill="#e2b96f"/><rect x="442" y="196" width="16" height="26" fill="#d3a95c"/>';   // いすの せもたれ と あし
     s += '<g class="dori ' + pose + '"><svg x="374" y="58" width="152" height="152" viewBox="0 0 200 200">'
-      + charInner({ stage: st, color: game.color, wear: game.wear, mood: pose === 'sleep' ? 'sleep' : pose === 'rest' ? 'happy' : mood() })
+      + mainInner({ stage: st, color: game.color, wear: game.wear, mood: pose === 'sleep' ? 'sleep' : pose === 'rest' ? 'happy' : mood() })
       + '</svg></g>';
     s += '<rect x="330" y="205" width="220" height="14" rx="3" fill="#a97747"/><rect x="340" y="219" width="12" height="60" fill="#8f6a3e"/><rect x="528" y="219" width="12" height="60" fill="#8f6a3e"/>';
     if (d.lamp) s += '<rect x="500" y="170" width="4" height="36" fill="#6f695d"/><path d="M484 172 h36 l-6 -18 h-24z" fill="#f2c94c"/>';
@@ -2890,7 +3936,7 @@
     // つくえの 上（ようすで かわる）
     if (pose === 'study') {
       s += '<rect x="418" y="196" width="70" height="10" rx="2" fill="#fff" stroke="#c9c2b4" stroke-width="1.2"/><path d="M453 196 v10" stroke="#c9c2b4" stroke-width="1.2"/><path d="M424 201 h22 M460 201 h22" stroke="#e0dacd" stroke-width="1.5"/>';
-      s += '<g class="pencil"><rect x="468" y="181" width="5" height="24" rx="2.5" fill="#f2c94c"/><path d="M468 181 h5 l-2.5 -7z" fill="#2b2620"/><rect x="468" y="199" width="5" height="6" rx="1" fill="#e2857a"/></g>';
+      s += '<g class="pencil"><rect x="468" y="179" width="5" height="19" rx="2.5" fill="#f2c94c"/><path d="M468 198 h5 l-2.5 7z" fill="#2b2620"/><rect x="468" y="174" width="5" height="7" rx="1" fill="#e2857a"/></g>';   // しんが 下（紙に あたる）・けしゴムが 上
     } else if (pose === 'rest') {
       s += '<rect x="452" y="189" width="21" height="17" rx="3" fill="#fff" stroke="#c9c2b4" stroke-width="1.2"/><path d="M473 193 q8 5 0 10" stroke="#c9c2b4" stroke-width="2" fill="none"/>';
       s += '<path class="steam" d="M458 186 q4 -5 0 -10" stroke="#c9c2b4" stroke-width="2" fill="none" stroke-linecap="round"/><path class="steam2" d="M467 186 q4 -5 0 -10" stroke="#c9c2b4" stroke-width="2" fill="none" stroke-linecap="round"/>';
@@ -2903,12 +3949,16 @@
     if (d.fish) s += '<ellipse cx="530" cy="194" rx="15" ry="12" fill="#cfe9f8" stroke="#8fc7e8" stroke-width="1.5"/><path d="M524 196 l7 -4 0 8z" fill="#f2803a"/><circle cx="533" cy="196" r="3.5" fill="#f2803a"/><path d="M515 200 q15 6 30 0" stroke="#8fc7e8" stroke-width="1.5" fill="none"/>';
     var stn = starsOf(lv);
     if (stn) { s += '<rect x="60" y="196" width="128" height="6" fill="#c9a36f"/>'; for (var si = 0; si < Math.min(6, stn); si++) s += '<path transform="translate(' + (72 + si * 21) + ' 186) scale(1.05)" d="M0 -9 l2.6 6 6.4.6 -4.8 4.3 1.5 6.3 -5.7 -3.4 -5.7 3.4 1.5 -6.3 -4.8 -4.3 6.4 -.6z" fill="#ffd166" stroke="#e6a100" stroke-width="1"/>'; if (stn > 6) s += '<text x="196" y="194" font-size="11" font-family="sans-serif" fill="#6f695d">×' + stn + '</text>'; }
-    var spots = [[150, 262], [230, 292], [70, 290], [470, 292], [560, 296], [300, 250], [390, 300], [600, 270]], k = 0, mates = MATES.filter(function (m) { return game.mates[m.id]; });
-    var talker = mates.length ? Math.floor(Math.random() * mates.length) : -1;
+    var spots = [[150, 262], [230, 292], [70, 290], [470, 292], [560, 296], [300, 250], [390, 300], [600, 270], [110, 336], [520, 340], [40, 262], [260, 336], [355, 336], [450, 336], [612, 336]], k = 0, mates = MATES.filter(function (m) { return game.mates[m.id]; });
+    if (heroOn()) {   // しゅじんこうの ときは、ドリまるが いつも そばに いる（さいしょの なかま）
+      spots.splice(5, 1);
+      s += '<svg x="262" y="234" width="76" height="76" viewBox="0 0 200 200">' + doriInner(st, pose === 'sleep' ? 'sleep' : 'happy') + '</svg>';
+    }
+    var talker = mates.length ? hashStr(todayKey() + '|talk') % mates.length : -1;
     mates.forEach(function (m, i) {
       var p = spots[k++ % spots.length];
-      s += '<svg x="' + (p[0] - 34) + '" y="' + (p[1] - 60) + '" width="68" height="68" viewBox="0 0 200 200">' + charInner({ stage: 2, color: m.color, sp: m.sp, mood: 'happy', wear: {} }) + '</svg>';
-      if (i === talker) { var tx = MATE_LINES[Math.floor(Math.random() * MATE_LINES.length)]; s += '<rect x="' + (p[0] - 50) + '" y="' + (p[1] - 88) + '" width="100" height="20" rx="10" fill="#fff" stroke="#c9c2b4"/><text x="' + p[0] + '" y="' + (p[1] - 74) + '" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#2b2620">' + tx + '</text>'; }
+      s += '<svg x="' + (p[0] - 34) + '" y="' + (p[1] - 60) + '" width="68" height="68" viewBox="0 0 200 200">' + mateInner(m) + '</svg>';
+      if (i === talker) { var tx = MATE_LINES[hashStr(todayKey() + '|say') % MATE_LINES.length]; s += '<rect x="' + (p[0] - 50) + '" y="' + (p[1] - 88) + '" width="100" height="20" rx="10" fill="#fff" stroke="#c9c2b4"/><text x="' + p[0] + '" y="' + (p[1] - 74) + '" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#2b2620">' + tx + '</text>'; }
     });
     return '<svg class="room" viewBox="0 0 640 360" aria-hidden="true">' + s + '</svg>';
   }
@@ -2989,25 +4039,24 @@
   ];
   var QUEST_DEFAULT = ['s_hand', 's_greet', 'h_ready', 'h_help'];   // さいしょから 出ている クエスト
   var QCAT = { learn: 'ドリル' }; QGRPS.forEach(function (g) { QCAT[g.id] = g.short; });
+  // 絵の メダル（画像が ある id だけ。ない ものは 絵文字の まま）
+  var MEDAL_PIC = {
+    first: 1, perfect1: 1, perfect10: 1, streak3: 1, streak7: 1, streak30: 1,
+    card1: 1, card2: 1, card3: 1, s10: 1, s50: 1, s100: 1,
+    goal7: 1, week1: 1, master1: 1, master5: 1, master10: 1, weakwin: 1,
+    weak10: 1, scan1: 1, lessons5: 1, mates3: 1, quest1: 1, allclear1: 1,
+    allclear7: 1, morning7: 1, big1: 1, oks10: 1, diary7: 1, routine7: 1
+  };   // 30個 ぜんぶ 絵が ある
+  function rankImg(st, cls) { return '<img class="' + (cls || 'rankb') + '" src="./img/rank-' + (st + 1) + '.webp" alt="">'; }   // だんかい 0〜6 → rank-1〜7
+  function medalPic(b, cls) { return MEDAL_PIC[b.id] ? '<img class="' + (cls || 'mic') + '" src="./img/medal-' + b.id + '.webp" alt="">' : b.ic; }
   var LUCKS = [['大吉', 3], ['中吉', 3], ['小吉', 2], ['吉', 2]];   // うんせい と 出やすさ（わるいのは 出ない）
+  var OMI_PICS = ['clover', 'star', 'rainbow', 'hanamaru', 'music', 'cake'];   // おみくじの 絵（その日 かわらない）
   var LUCKY_COLORS = [['あか', '#e2574c'], ['あお', '#4d8fd6'], ['きいろ', '#f2c94c'], ['みどり', '#6cbf6c'], ['ピンク', '#f49ac1'], ['むらさき', '#c9a3ff'], ['オレンジ', '#ffb27a'], ['みずいろ', '#7ec8e3']];
   var LUCKY_ITEMS = ['えんぴつ', 'けしゴム', 'ハンカチ', 'くつした', 'ぼうし', 'ノート', 'コップ', 'ものさし', 'おりがみ', 'ふでばこ', 'すいとう', 'ティッシュ'];
   var FORTUNE_LINES = ['きょうは 手を あげると いいことが あるよ', 'ともだちに やさしくすると ラッキー', 'あさごはんを しっかり たべると げんきに なれる日', '字を ていねいに 書くと ○が ふえるよ', 'にがてな もんだいに ちょうせんすると ぐんと のびる日', 'にこにこ していると いいことが おきるよ', 'せなかを ピンと のばすと かっこいい日', 'あいさつが ラッキーを つれてくるよ', 'おてつだいを すると おうちの人が よろこぶ日', 'そらを 見上げると いいことが 見つかるかも'];
   var MOODS = [['😄', 'さいこう'], ['😊', 'よかった'], ['😐', 'ふつう'], ['😢', 'つかれた']];
   function todayKey() { return dayKey(new Date().toISOString()); }
   function hashStr(t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
-  // 絵の メダル（30個ぶん 作った うち、この アプリに ある 26個）
-  var MEDAL_PIC = {
-    first: 1, perfect1: 1, perfect10: 1, streak3: 1, streak7: 1, streak30: 1,
-    card1: 1, s10: 1, s50: 1, s100: 1, goal7: 1, week1: 1,
-    master1: 1, master5: 1, master10: 1, weakwin: 1, weak10: 1, scan1: 1,
-    lessons5: 1, mates3: 1, quest1: 1, allclear1: 1, allclear7: 1, morning7: 1,
-    big1: 1, oks10: 1
-  };
-  function medalPic(b, cls) { return MEDAL_PIC[b.id] ? '<img class="' + (cls || 'mic') + '" src="./img/medal-' + b.id + '.webp" alt="">' : b.ic; }
-  function rankImg(st, cls) { return '<img class="' + (cls || 'rankb') + '" src="./img/rank-' + (st + 1) + '.webp" alt="">'; }   // だんかい 0〜6 → rank-1〜7
-  var OMI_PICS = ['clover', 'star', 'rainbow', 'hanamaru', 'music', 'cake'];   // おみくじの 絵（その日 かわらない）
-
   function fortune(k) {   // その日 かわらない おみくじ
     var h = hashStr(k + '|' + (game.name || '')), pick = function (arr, seed) { return arr[seed % arr.length]; };
     var tw = 0; LUCKS.forEach(function (l) { tw += l[1]; });
@@ -3057,6 +4106,7 @@
     return lines;
   }
   function finishQuestEvent(lines) {
+    routineBonusLines(todayKey()).forEach(function (l) { lines.push(l); });
     var total = 0; lines.forEach(function (l) { total += l[1]; });
     var ev = total ? gameEvent(total, { lines: lines }) : null;
     save(); renderCharCard();
@@ -3126,7 +4176,7 @@
       var ps = questDefs().slice(), ids = [];
       while (ids.length < n && ps.length) ids.push(ps.splice(Math.floor(Math.random() * ps.length), 1)[0].id);
       game.qpick[k] = ids; pickSel = {}; save(); renderCharCard();
-      toastText(cute() ? game.name + 'が えらんだよ！' : 'おまかせで えらんだよ！');
+      toastText(cute() ? mainName() + 'が えらんだよ！' : 'おまかせで えらんだよ！');
     }));
     box.appendChild(ft);
     return box;
@@ -3136,16 +4186,127 @@
     var h = $('qsec'); if (h) h.scrollIntoView();
   }
   function parentLink() { return btn('linkbtn', 'おうちの人へ：クエストを えらぶ・ふやす（マイルーム）→', openQuestSettings); }
+
+  // ---------- きょうの にっき・おうちの人の サイン・1日の ルーティン ----------
+  var diaryDraft = {}, signEdit = {};
+  function diaryOf(k) { return game.diary[k] || null; }
+  function routineState(k) {   // 1日の ルーティン 5つ
+    var d = diaryOf(k) || {};
+    var steps = [
+      { id: 'greet', ic: '☀️', name: 'あいさつ', done: !!game.morning[k] },
+      { id: 'quest', ic: '✅', name: 'クエスト', done: Object.keys(game.qdone[k] || {}).length > 0 },
+      { id: 'drill', ic: '📘', name: 'ドリル', done: sheetsOnDay(k) >= 1 },
+      { id: 'diary', ic: '📝', name: 'にっき', done: !!d.text },
+      { id: 'sign', ic: '👪', name: 'サイン', done: !!d.signedAt }
+    ];
+    var n = 0; steps.forEach(function (x) { if (x.done) n++; });
+    return { steps: steps, n: n, all: n === steps.length };
+  }
+  function routineBonusLines(k) {   // 5つ ぜんぶ できた 日の ボーナス（1日 1回）
+    var lines = [], r = routineState(k);
+    if (r.all && !game.routine[k]) { game.routine[k] = 1; lines.push(['👑 きょうの ルーティン ぜんぶ できた！', XP.routine]); }
+    return lines;
+  }
+  function saveDiary(k, text) {
+    var d = game.diary[k] || (game.diary[k] = {}), paid = qday(game.qpaid, k), lines = [];
+    d.text = text.trim().slice(0, 200); d.at = new Date().toISOString();
+    if (d.text && !paid.diary) { paid.diary = 1; lines.push(['📝 きょうの にっきを 書いた', XP.diary]); }
+    delete diaryDraft[k];
+    finishQuestEvent(lines);
+    if (d.text) toastText('📝 にっきを かきました');
+  }
+  function saveSign(k, note, strokes) {
+    var d = game.diary[k] || (game.diary[k] = {}), paid = qday(game.qpaid, k), lines = [];
+    d.note = (note || '').trim().slice(0, 60);
+    if (strokes && strokes.length) d.sign = strokes;
+    d.signedAt = new Date().toISOString();
+    if (!paid.sign) { paid.sign = 1; lines.push(['👪 おうちの人の ひとことと サイン', XP.sign]); }
+    delete signEdit[k];
+    finishQuestEvent(lines);
+  }
+  function signPad(onChange) {   // ちいさな 手書きの わく（指でも ペンでも）。せんは 座標で ほぞん
+    var W = 260, H = 90, wrap = el('div', 'signwrap'), cv = el('canvas', 'signcv'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; wrap.appendChild(cv);
+    var ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2b2620';
+    var strokes = [], curS = null;
+    function pos(e) { var r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 10) / 10, Math.round((e.clientY - r.top) * 10) / 10]; }
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); curS = [pos(e)]; strokes.push(curS); try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+    cv.addEventListener('pointermove', function (e) { if (!curS) return; var p = pos(e), n = curS.length; curS.push(p); ctx.beginPath(); ctx.moveTo(curS[n - 1][0], curS[n - 1][1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); });
+    function up() { if (curS && curS.length === 1) { ctx.beginPath(); ctx.arc(curS[0][0], curS[0][1], 1.3, 0, 7); ctx.fillStyle = '#2b2620'; ctx.fill(); } curS = null; onChange(strokes); }
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    ['touchstart', 'touchmove'].forEach(function (t) { cv.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
+    wrap.clear = function () { strokes.length = 0; ctx.clearRect(0, 0, W, H); onChange(strokes); };
+    return wrap;
+  }
+  function signSVG(strokes) {
+    return '<svg viewBox="0 0 260 90" aria-label="サイン">' + strokes.map(function (st) {
+      if (st.length === 1) return '<circle cx="' + st[0][0] + '" cy="' + st[0][1] + '" r="1.5" fill="currentColor"/>';
+      return '<polyline points="' + st.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    }).join('') + '</svg>';
+  }
+  function diaryCard(k) {
+    var card = el('div', 'dcard'), d = diaryOf(k) || {}, r = routineState(k), mv = game.evening[k];
+    var tt = el('div', 'qtitle'); tt.appendChild(el('span', null, '📝 きょうの にっき'));
+    tt.appendChild(el('small', null, 'ルーティン ' + r.n + ' / ' + r.steps.length + (r.all ? '　👑 コンプリート！' : '　ぜんぶで +' + XP.routine)));
+    card.appendChild(tt);
+    var strip = el('div', 'rstrip');
+    r.steps.forEach(function (x) { var e2 = el('div', 'rstep' + (x.done ? ' on' : '')); e2.appendChild(el('i', null, x.ic)); e2.appendChild(el('span', null, x.name)); strip.appendChild(e2); });
+    card.appendChild(strip);
+
+    var mrow = el('div', 'drow'); mrow.appendChild(el('span', null, mv === undefined ? 'きょうは どうだった？（+' + XP.evening + '）' : 'きょうは「' + MOODS[mv][1] + '」の 日'));
+    var md = el('div', 'moods');
+    MOODS.forEach(function (m, i) { var b = btn(null, m[0], function () { setMood(i); }); b.setAttribute('aria-pressed', String(mv === i)); b.setAttribute('aria-label', m[1]); md.appendChild(b); });
+    mrow.appendChild(md); card.appendChild(mrow);
+
+    if (d.text && diaryDraft[k] === undefined) {
+      var saved = el('div', 'dsaved'); saved.appendChild(el('span', null, d.text));
+      saved.appendChild(btn('linkbtn', '✎ なおす', function () { diaryDraft[k] = d.text; renderCharCard(); }));
+      card.appendChild(saved);
+    } else {
+      var ta = el('textarea', 'dtext'); ta.rows = 2; ta.placeholder = 'きょうの ひとこと（れい：かけ算が できるように なった！）'; ta.value = diaryDraft[k] || '';
+      ta.addEventListener('input', function () { diaryDraft[k] = ta.value; });
+      card.appendChild(ta);
+      var da = el('div', 'actions');
+      da.appendChild(btn('btn sm', 'にっきを かく（+' + XP.diary + '）', function () { if (!ta.value.trim()) { toastText('ひとこと 書いてね'); return; } saveDiary(k, ta.value); }));
+      if (d.text) da.appendChild(btn('linkbtn', 'やめる', function () { delete diaryDraft[k]; renderCharCard(); }));
+      card.appendChild(da);
+    }
+
+    var ph = el('div', 'qtitle'); ph.appendChild(el('span', null, '👪 おうちの人から'));
+    ph.appendChild(el('small', null, d.signedAt ? 'サイン ずみ ✓' : 'ひとことと サインで +' + XP.sign)); card.appendChild(ph);
+    if (d.signedAt && !signEdit[k]) {
+      var pv = el('div', 'pnote');
+      if (d.note) pv.appendChild(el('p', null, '「' + d.note + '」'));
+      if (d.sign) pv.appendChild(html('div', 'signbox', signSVG(d.sign)));
+      pv.appendChild(btn('linkbtn', '✎ なおす', function () { signEdit[k] = 1; renderCharCard(); }));
+      card.appendChild(pv);
+    } else {
+      var ni = el('input', 'dtext'); ni.placeholder = 'おうちの人の ひとこと'; ni.value = d.note || ''; ni.setAttribute('maxlength', '60');
+      var presets = el('div', 'presets');
+      ['よく がんばりました', 'すごい！', 'えらいね', 'あしたも いっしょに がんばろう'].forEach(function (t) { presets.appendChild(btn('qok', t, function () { ni.value = t; })); });
+      card.appendChild(presets); card.appendChild(ni);
+      var strokes = [];
+      var sp = signPad(function (st) { strokes = st; });
+      card.appendChild(el('p', 'muted', 'ここに サインを 書いてね（指でも ペンでも）'));
+      card.appendChild(sp);
+      var sa = el('div', 'actions');
+      sa.appendChild(btn('btn sm', 'サインする（+' + XP.sign + '）', function () { if (!ni.value.trim() && !strokes.length && !d.sign) { toastText('ひとことか サインを 入れてね'); return; } saveSign(k, ni.value, strokes); }));
+      sa.appendChild(btn('linkbtn', 'けす', function () { sp.clear(); }));
+      if (d.signedAt) sa.appendChild(btn('linkbtn', 'やめる', function () { delete signEdit[k]; renderCharCard(); }));
+      card.appendChild(sa);
+    }
+    return card;
+  }
   function questCard() {
     var k = todayKey(), qs = questState(k), f = fortune(k), checked = !!game.morning[k], card = el('div', 'qcard');
     var hd = el('div', 'qhead');
-    if (cute()) hd.appendChild(html('div', null, charSVG({ stage: stageOf(levelOf().level), color: game.color, wear: game.wear, mood: qs.all && checked ? 'excited' : checked ? 'happy' : 'normal' })));
+    if (cute()) hd.appendChild(html('div', null, mainSVG({ stage: stageOf(levelOf().level), color: game.color, wear: game.wear, mood: qs.all && checked ? 'excited' : checked ? 'happy' : 'normal' })));
     var say = el('div', 'say');
     if (checked) {
       say.appendChild(el('span', null, qs.choosing ? 'きょう やる クエストを えらんでね！' : qs.all ? 'きょうの クエスト ぜんぶ クリア！ すごい！' : qs.done > 1 ? 'いいちょうし！ のこり ' + (qs.total - qs.done) + 'こ' : 'きょうの クエスト、いっしょに がんばろう！'));
       say.appendChild(el('small', null, 'あいさつ れんぞく ' + streakIn(game.morning) + '日'));
     } else {
-      say.appendChild(el('span', null, greet() + '　' + (cute() ? game.name + 'に あいさつしよう' : 'あいさつして きょうを はじめよう')));
+      say.appendChild(el('span', null, greet() + '　' + (cute() ? mainName() + 'に あいさつしよう' : 'あいさつして きょうを はじめよう')));
       say.appendChild(el('small', null, 'タップすると きょうの おみくじが ひける（+' + XP.morning + (new Date().getHours() < 8 ? '、はやおき +' + XP.early : '') + '）'));
     }
     hd.appendChild(say);
@@ -3163,7 +4324,7 @@
     var tt = el('div', 'qtitle'); tt.appendChild(el('span', null, 'きょうの クエスト'));
     tt.appendChild(el('small', null, qs.choosing ? questDefs().length + 'この 中から えらぶ' : qs.done + ' / ' + qs.total + '　ぜんぶ クリアで +' + allXp()));
     card.appendChild(tt);
-    if (qs.choosing) { card.appendChild(pickPanel(k)); card.appendChild(bigLine()); card.appendChild(moodRow(k)); card.appendChild(parentLink()); return card; }
+    if (qs.choosing) { card.appendChild(pickPanel(k)); card.appendChild(bigLine()); card.appendChild(parentLink()); return card; }
     var ul = el('ul', 'qlist');
     qs.list.forEach(function (q) {
       var li = el('li'), learn = q.id === 'learn';
@@ -3181,7 +4342,6 @@
       card.appendChild(btn('linkbtn', 'クエストを えらびなおす', function () { delete game.qpick[k]; pickSel = {}; save(); renderCharCard(); }));
     }
     card.appendChild(bigLine());
-    card.appendChild(moodRow(k));
     card.appendChild(parentLink());
     return card;
   }
@@ -3238,7 +4398,7 @@
 
   // ---------- カレンダー（テストの よてい・やった日・スタンプ） ----------
   var SUBJ = { math: ['さんすう', '📘'], kanji: ['かんじ', '✍️'], other: ['よてい', '📌'] };
-  var MODE_NAME = { sheet: 'テストの プリント', daily: 'きょうの 5問', weak: 'にがてを とく', kanji: 'かんじ', keisan: 'けいさん 1まい', test: 'テストの よみとり' };
+  var MODE_NAME = { sheet: 'テストの プリント', daily: 'きょうの 5問', weak: 'にがてを とく', kanji: 'かんじ', keisan: 'けいさん 1まい', kuku: 'くく', test: 'テストの よみとり' };
   var calM = null, calSel = null, calForm = null;
   function monthStart(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
   function plansOn(k) { return recs._plans.filter(function (p) { return p.date === k; }); }
@@ -3308,9 +4468,11 @@
       var cell = btn('cday' + (out ? ' out' : '') + (k === tk ? ' today' : '') + (k === calSel ? ' sel' : ''), null, (function (key) { return function () { calSel = key; calForm = null; renderCal(); }; })(k));
       cell.appendChild(el('b', null, String(d.getDate())));
       if (game.stamps[k]) cell.appendChild(el('i', 'st'));
+      if (game.star && game.star[k]) cell.appendChild(el('span', 'cstar', '☆'));
       var n = sheetsOnDay(k);
       if (n) cell.appendChild(el('span', 'dots', new Array(Math.min(4, n) + 1).join('●')));
       plansOn(k).forEach(function (p) { cell.appendChild(el('span', 'pm', planIcon(p))); });
+      if (game.routine[k]) cell.appendChild(el('span', 'pm', '👑'));
       grid.appendChild(cell);
       if (i >= 34 && d.getMonth() !== calM.getMonth() && i % 7 === 6) break;
     }
@@ -3352,7 +4514,17 @@
       });
       p.appendChild(ul2);
     }
-    if (!plans.length && !logs.length) p.appendChild(el('p', 'muted', 'この日の きろくは まだ ありません。'));
+    var dd = game.diary[k];
+    if (dd && (dd.text || dd.note || dd.sign)) {
+      var dv = el('div', 'dview');
+      if (game.evening[k] !== undefined) dv.appendChild(el('p', null, MOODS[game.evening[k]][0] + ' きぶん：' + MOODS[game.evening[k]][1]));
+      if (dd.text) dv.appendChild(el('p', null, '📝 ' + dd.text));
+      if (dd.note) dv.appendChild(el('p', null, '👪 「' + dd.note + '」'));
+      if (dd.sign) dv.appendChild(html('div', 'signbox', signSVG(dd.sign)));
+      if (game.routine[k]) dv.appendChild(el('p', null, '👑 ルーティン コンプリート'));
+      p.appendChild(dv);
+    }
+    if (!plans.length && !logs.length && !(dd && (dd.text || dd.note))) p.appendChild(el('p', 'muted', 'この日の きろくは まだ ありません。'));
     if (calForm && calForm.date === k) p.appendChild(planForm(k));
     else p.appendChild(btn('btn sm', '📌 よていを 入れる', function () { calForm = { date: k, subject: 'math', scope: null, title: '' }; renderCal(); }));
     return p;
@@ -3406,7 +4578,7 @@
   var HELP = {
     suzu: [
       ['🏠', 'ホームの 見かた', '<p>ホームは 上から こう ならんで います。</p><ul>'
-        + '<li><b>マイルーム</b>の カード…ドリまるの レベルと、いまの ようす。タップすると へやに 入れます。</li>'
+        + '<li><b>マイルーム</b>の カード…しゅじんこうの レベルと、へやに あつまった なかま。タップすると へやに 入れます。</li>'
         + '<li><b>きょうの クエスト</b>…あいさつ・おみくじ・きょう やること。</li>'
         + '<li><b>つぎの テスト</b>…テストが 近いと「あと ○日」と 出ます。</li>'
         + '<li>その下の <b>ボタン</b>…べんきょうを えらぶ ところ。</li></ul>'],
@@ -3414,33 +4586,80 @@
         + '<li><b>ペンで 書きます</b>。指は 画面を うごかす ため。指で 書きたい ときは、わくの 上の <span class="k">指で かく</span> を おします。</li>'
         + '<li>（しき）（こたえ）（ひっさん）の ところに 書きます。ここは まるつけには つかいません。じゆうに つかって いいです。</li>'
         + '<li>下の 白い ますに <b>数字で こたえを 入れます</b>。ここを 見て まるつけを します。</li>'
-        + '<li>ぜんぶ 書けたら、いちばん下の <span class="k">まるつけ</span> を おします。</li>'
+        + '<li><b>①②③の ますを じゅんに うめる</b> もんだいも あります（「4L4dL ＋ 6dL ＝ ①dL ＋ ②dL ＝ ③dL ＝ ④L」）。ぜんぶ 合って いたら ○です。</li>'
+        + '<li><b>時計や ものさしの 絵</b>が 出る もんだいも あります。時計は「なん時」「なん分」の 2つの ますに、ものさしは「なんcm」「なんmm」の 2つの ますに 入れます。0の ときは からっぽの ままで OK。</li>'
+        + '<li>ぜんぶ 書けたら、いちばん下の <span class="k">まるつけ</span> を おします。ボタンには <b>のこりの かず</b>が 出ます（「まるつけ（あと 2もん）」）。</li>'
+        + '<li>まるつけを おすと、①から じゅんに <b>朱色の ○</b>が 1つずつ 書かれます。○が つづくと 音が すこしずつ 高く なって、2もん めからは「2もん つづけて ○」と 出ます。ぜんぶ ○の ときは「ぜんぶ ○！」と 紙ふぶき。</li>'
+        + '<li>まっている のが いやな ときは、画面を どこでも タップすると ぜんぶ すぐ 出ます。</li>'
+        + '<li><b>なおしを ぜんぶ なおせた とき</b>が いちばん 大きな お祝いです。まちがえても へる ものは 1つも ありません。</li>'
         + '<li>まちがえた ときは、その もんだいの 下に <b>こたえと しき</b>が 出ます。「せんせいの ワンポイント」も よめます。</li></ul>'],
+      ['✖️', 'くく（九九）', '<ul>'
+        + '<li>ホームの <b>くく（九九）</b>で、だんを タップして えらびます（いくつでも）。「じゅんばん」か「バラバラ」を えらんで <span class="k">スタート</span>。</li>'
+        + '<li><b>もんだいは 3しゅるい</b>。<span class="k">こたえを かく</span>（7 × 8 ＝ □）／<span class="k">□を さがす</span>（7 × □ ＝ 56、□ × 8 ＝ 56）／<span class="k">まぜる</span>。「□を さがす」は こたえの ほうから 九九を さがす れんしゅうで、3年生の わり算の じゅんびに なります。</li>'
+        + '<li>こたえは 数字で 入れて <span class="k">まるつけ</span>。ぜんもん せいかいだと <b>タイム</b>が きろくされ、さいこうを こえると 🎉。</li>'
+        + '<li>九九の ひょうは、できた ところが みどりに なります。左の 数字を おすと「にしちじゅうし」の ような よみかたが 出ます。</li>'
+        + '<li>2つ いじょうの だんを やると、ドリル 1まいに かぞえます。</li>'
+        + '<li>紙で やりたい ときは <b>いんさつ</b> →「くく（九九）」。えらんだ だんの 九九が 1まいに なります（ぜんぶ えらぶと 81問）。</li></ul>'],
+      ['↩️', 'まちがえて えらんだ とき', '<ul>'
+        + '<li>もんだいの 上に <span class="k">← えらびなおす</span> と <span class="k">↻ さいしょから</span> が あります。</li>'
+        + '<li><b>えらびなおす</b>…たんげんや だん、グループを えらぶ 画面に もどります。</li>'
+        + '<li><b>さいしょから</b>…同じ もんだいを 書いた ものを けして やりなおします。</li>'
+        + '<li>左上の <span class="k">‹ ホーム</span> は いつでも ホームに もどります。</li></ul>'],
       ['🔁', 'なおし', '<p>まちがえた もんだいが あると、ボタンが <span class="k">まちがえた ○問を なおす</span> に かわります。</p><ul>'
         + '<li>おすと、<b>まちがえた ぶんだけ</b> もう一度 出ます。</li>'
         + '<li>ぜんぶ なおせたら「つぎ」に すすめます。</li>'
         + '<li>なおせると ポイントが もらえます。</li>'
         + '<li>2回 なおしても むずかしい ときは「つぎへ すすむ」が 出ます。むりを しなくて だいじょうぶ。</li></ul>'],
+      ['💡', 'おぼえかたカード', '<p>まちがえた ところは、<b>おぼえる コツ</b>が その場で 出て きます。</p><ul>'
+        + '<li>まるつけの あと、✗の もんだいの 下に <b>青い カード</b>が 出ます。「9の だんは ×10から その数を ひく」の ような、おぼえる ための コツです。</li>'
+        + '<li>はじめて 出た カードは <b>NEW</b>。ホームの <span class="k">おぼえかたカード</span>に たまって いきます。</li>'
+        + '<li>つぎに 同じ もんだいが できたら、その カードに <b>⭐</b>が つきます。⭐は「もう おぼえた」の しるし。</li>'
+        + '<li>カードは 九九・文しょうだい・けいさん・かんじ の 4つに 分かれて います。まだ 出て いない カードは ひみつ。</li>'
+        + '<li>いちばん 上の「おぼえかたの きほん」は いつでも 読めます（声に出す／つぎの日に もう一度／人に せつめいする など）。</li></ul>'],
+      ['⭐', 'きょうだけの もんだいと きょうの あいぼう', '<ul>'
+        + '<li><b>☆ きょうだけ</b>：「きょうの 5問」に 1日 1問だけ、ふちが 金色の もんだいが まざります。きのうと ちがう 1問が かならず 入ります。ちょうせんするだけで +5、あって いたら さらに +10。まちがえても へりません。</li>'
+        + '<li><b>きょうの あいぼう</b>：まるつけの あと、きょうの なかまが となりに 出て ひとこと 言います。あいぼうは 毎日 かわります。「いっしょに ○かいめ」は やるほど ふえて、へりません。</li>'
+        + '<li>きょう だれが あいぼうかは、ホームの へやの カードにも 出ます。</li></ul>'],
+      ['👧', 'しゅじんこうと なかま・きせかえ', '<ul>'
+        + '<li>しゅじんこうは 女の子（はじめの なまえは じぶんの なまえ）。ドリまるに かえたい ときは マイルームの「しゅじんこう」で えらべます。なまえは マイルームの「きせかえ」の <span class="k">なまえ</span> に 書いて <span class="k">きめる</span> で いつでも かえられます。ドリまるは <b>さいしょの なかま</b>です。</li>'
+        + '<li>べんきょうや クエストを つづけると、<b>なかまが へやに あつまって きます</b>。どうぶつの なかまと、ひなちゃん・そうたくん・ここちゃん・みらいさん などの ともだち。だれが どうすると くるかは マイルームの「なかま」に 出ています。</li>'
+        + '<li><b>きせかえ</b>（マイルーム）は タブで えらびます：👗 ふく／💇 かみ／🎀 リボン・かみかざり／👟 くつ／👜 バッグ／💍 そのほか（ネックレス・ぼうし・めがね など）。くつ・バッグ・リボンは いろも かえられます。レベルが 上がると ふくや かみがたが ふえます（パーティードレスは Lv.15、プリンセスドレスは Lv.45 など）。</li>'
+        + '<li>なかまが ふえた ときや、あたらしい ふくが きられる ときは、まるつけの あとに おしらせが 出ます。</li>'
+        + '<li><b>なかまも きせかえ できます</b>。きせかえの いちばん上「だれを きせかえる？」で えらぶか、なかまの 一らんの <span class="k">👗 きせかえ</span> を おします。ともだちは ふく・かみ・リボン・くつ・バッグ まで ぜんぶ、どうぶつと ドリまるは リボン・ちょうネクタイ・はな・マフラー・ぼうし などの アクセサリーを つけられます。</li></ul>'],
       ['⭐', 'ポイントと レベル', '<ul>'
         + '<li>もんだいを といたり、クエストを クリアすると <b>ポイント</b>が たまります。</li>'
         + '<li>たまると <b>レベルアップ</b>。がんばった 日は 1レベルぐらい 上がります。</li>'
         + '<li><b>10レベルごとに ★</b>が 1つ ふえます。</li>'
-        + '<li>レベルが 上がると、へやの かざり・なかま・ドリまるの すがたが ふえます。つぎに 何が もらえるかは「つぎの ごほうび」に 出ています。</li></ul>'],
+        + '<li>レベルが 上がると、へやの かざり・なかま・きせかえの ふくや かみがたが ふえます。つぎに 何が もらえるかは「つぎの ごほうび」に 出ています。</li></ul>'],
       ['✅', 'きょうの クエスト', '<ul>'
         + '<li>あさ いちばんに <span class="k">おはよう！</span> を おすと、きょうの <b>おみくじ</b>が ひけます。</li>'
         + '<li>学校や おうちの もくひょうが ならんで います。できたら 四角を タップして ✓。</li>'
         + '<li>ぜんぶ できたら <b>ボーナス</b>。それが つづくと「おおきな もくひょう」も クリアです。</li>'
         + '<li>さいごに「きょうは どうだった？」で きぶんを えらびます。</li></ul>'],
+      ['📝', 'きょうの にっき と ルーティン', '<ul>'
+        + '<li>ホームの「きょうの にっき」に、きぶんと <b>ひとこと</b>を 書きます（+' + XP.diary + '）。</li>'
+        + '<li>そのあと おうちの人に <b>ひとことと サイン</b>を もらいます（+' + XP.sign + '）。</li>'
+        + '<li>上の 5つ（あいさつ・クエスト・ドリル・にっき・サイン）が ぜんぶ できた 日は <b>👑 ルーティン コンプリート</b>で +' + XP.routine + '。カレンダーにも 👑 が つきます。</li></ul>'],
       ['📅', 'カレンダー', '<ul>'
         + '<li>べんきょうした 日に <b>赤い まる</b>、やった まい数だけ 緑の 点が つきます。</li>'
         + '<li>テストの 日には しるしが つき、ホームに「あと ○日」と 出ます。</li>'
         + '<li>日を タップすると、その日 やった ことが 見られます。</li></ul>']
     ],
     oya: [
+      ['👧', 'しゅじんこうの きりかえ', '<p>キャラクターを 出す 学年（小学生）では、しゅじんこうは オリジナルの 女の子です（ドリまるは さいしょの なかま）。</p><ul>'
+        + '<li>もとの ドリまるに もどしたい ときは、マイルーム →「しゅじんこう」で <span class="k">🥚 ドリまる</span> を えらびます。レベル・ポイント・なかま・メダルは どちらでも 同じで、きえません。</li>'
+        + '<li>女の子の キャラクターは この アプリの オリジナルです（市販の 人形や キャラクターの 名前・見た目は つかっていません）。</li></ul>'],
+      ['💡', 'おぼえかたカード（まちがい直しの しくみ）', '<p>まちがえた もんだいに、その場で <b>暗記の コツ</b>を 出します。答えを 教える ヒントでは なく、「どう おぼえるか」の 方法です。</p><ul>'
+        + '<li><b>出る タイミングは まるつけの あとだけ</b>です。とく 前には 出ないので、自分で 考える じゃまを しません。</li>'
+        + '<li>九九は「入れかえても 同じ」「1つ前＋その段の数」「9の段は ×10−その数」など、思い出す ための わざ。漢字は パーツに 分ける おぼえ方（親＝立つ・木・見る）。文しょうだいは まちがえやすい ところの 合言葉。</li>'
+        + '<li>カードは <b>あつめる</b> しくみです。はじめて 出ると +3ポイント、つぎに その もんだいが できると ⭐が ついて +5ポイント（1まいにつき 5問まで）。「まちがい＝損」では なく「まちがい＝カードが 増える」に なります。</li>'
+        + '<li>ぜんぶで 235まい（九九26・文しょうだい34・けいさん15・かんじ160）。かんじは 54字が オリジナルの 覚え方、のこりは 読みと ことばで おぼえる 形です。</li>'
+        + '<li>ホーム →「おぼえかたカード」で、いま あつめた ぶんが 読めます。にがてが どこかを 見る のにも つかえます。</li></ul>'],
       ['🕐', '1日の ながれ（おすすめ）', '<ol>'
-        + '<li><b>朝</b>：アプリを ひらく → ドリまるの ひとこと → 「おはよう！」で おみくじ → きょうの クエストを 見る。</li>'
+        + '<li><b>朝</b>：アプリを ひらく → しゅじんこうの ひとこと → 「おはよう！」で おみくじ → きょうの クエストを 見る。</li>'
         + '<li><b>学習</b>：「けいさん 1まい」（10問）＋「きょうの 5問」または「かんじ」。10〜20分が 目安です。</li>'
-        + '<li><b>夜</b>：できた クエストに ✓ → おうちの人が 👪 ✓ → ふりかえりの きぶんを えらぶ。</li></ol>'
+        + '<li><b>夜</b>：できた クエストに ✓ → 「きょうの にっき」で きぶんと ひとこと → おうちの人が ひとことと <b>サイン</b>（指で 書けます。定型文の ボタンも あります）。</li></ol>'
+        + '<p>あいさつ・クエスト・ドリル・にっき・サイン の 5つが そろうと 👑 ルーティン コンプリート（+' + XP.routine + '）。この 5つを 毎日の 型に すると、親子の やりとりが 自然に 1日 1回 入ります。</p>'
         + '<p>1日 2まいで だいたい 1レベル 上がります。</p>'],
       ['📷', 'テストの けっかから プリントを 作る', '<ol>'
         + '<li>返ってきた テストを 見ながら <b>テストの けっかを 入れる</b> を ひらきます。</li>'
@@ -3475,7 +4694,8 @@
         + '<li>「この 日に 入れる」で かんりょう。ホームに「あと ○日」が 出ます。</li></ol>'
         + '<p>はんいは これから の 出題に つかう ので、分かる ときは 入れて おくと べんりです。</p>'],
       ['🖨', 'いんさつ（紙の プリント）', '<ul>'
-        + '<li><b>いんさつ</b>から、テストの プリント／型を えらんで 作る／かんじノート を PDFに できます。</li>'
+        + '<li><b>いんさつ</b>から、テストの プリント／型を えらんで 作る／<b>くく（九九）</b>／かんじノート を PDFに できます。</li>'
+        + '<li>九九プリントは だん・もんだいの しゅるい（こたえ／□さがす／まぜる）・ならび方を えらべます。ぜんぶの だんで 81問が A4 1まいに おさまります。「こたえの ページも つける」で 丸つけ用の こたえも 出ます。</li>'
         + '<li>iPad の 共有シートから 印刷や 保存が できます。</li></ul>'],
       ['💾', 'きろくの ほぞん', '<ul>'
         + '<li>記録は <b>その iPad の 中だけ</b>に あります（サーバは ありません）。ほかの 端末とは 別です。</li>'
@@ -3601,9 +4821,15 @@
     var last = new Date(ks[ks.length - 1] + 'T00:00:00'), now = new Date(todayKey() + 'T00:00:00');
     return Math.round((now - last) / 86400000);
   }
-  function welcomePool() {   // そのときの がんばりに あわせた ことばを あつめる
+  function welcomePool() {   // しゅじんこうの ときは「ぼく」→「わたし」
+    var pool = welcomePool0();
+    return heroOn() ? pool.map(function (t) { return t.replace(/ぼく/g, 'わたし'); }) : pool;
+  }
+  function welcomePool0() {   // そのときの がんばりに あわせた ことばを あつめる
     var k = todayKey(), h = new Date().getHours(), lv = levelOf(), ds = daysSinceLast(), pool = [];
-    if (ds < 0) return ['はじめまして！ ぼくは ' + game.name + '。' + (kidName() ? kidName() + 'と' : 'きみと') + ' いっしょに つよく なりたいな'];
+    if (heroOn() && !hero().met) { hero().met = k; save(); }
+    if (heroOn() && hero().met === k && ds >= 0) return ['はじめまして！ わたしは ' + hero().name + '。ドリまるも なかまに なったよ。べんきょうすると なかまが あつまって くるんだって！'];
+    if (ds < 0) return ['はじめまして！ ぼくは ' + mainName() + '。きみと いっしょに ' + (heroOn() ? 'なかまを あつめたいな' : 'つよく なりたいな')];
     var qs = questState(k), today = sheetsOnDay(k), s = streakIn(game.stamps), todayDone = !!game.stamps[k];
     if (ds >= 4) pool.push('おかえり！ また あえて うれしいよ', 'まってたよ！ きょう あえて うれしいな');
     if (qs.all && qs.total > 1) pool.push('きょうは クエスト ぜんぶ クリア！ かっこいいね', 'きょうは もう ばっちり。ゆっくり しても いいよ');
@@ -3619,9 +4845,9 @@
   function welcomeCard() {
     var c = el('div', 'wel'); c.setAttribute('role', 'status');
     var body = el('button', 'welbody'); body.type = 'button';
-    body.appendChild(html('div', null, charSVG({ stage: stageOf(levelOf().level), color: game.color, wear: game.wear, mood: 'happy' })));
+    body.appendChild(html('div', null, mainSVG({ stage: stageOf(levelOf().level), color: game.color, wear: game.wear, mood: 'happy' })));
     var tx = el('div', 'weltxt'), main = el('div', 'welmain', pick(welcomePool())), sub = el('div', 'welsub', pick(CHEER));
-    tx.appendChild(main); tx.appendChild(sub); tx.appendChild(el('div', 'welhint', 'タップすると ' + game.name + 'が もう ひとこと 言うよ'));
+    tx.appendChild(main); tx.appendChild(sub); tx.appendChild(el('div', 'welhint', 'タップすると ' + mainName() + 'が もう ひとこと 言うよ'));
     body.appendChild(tx);
     body.addEventListener('click', function () {
       main.textContent = pick(welcomePool()); sub.textContent = pick(CHEER);
@@ -3632,9 +4858,24 @@
     c.appendChild(x);
     return c;
   }
+  function nowCard() {   // ホームの いちばん上：えらばずに すぐ はじめられる ボタン
+    var c = el('div', 'nowcard'), ks = keisan(), at = Math.min(KAI_MAX, ks.at || 1);
+    var g = goals(), td = sheetsOnDay(todayKey());
+    if (!KAI_MAX && !UNITS.length) { c.hidden = true; return c; }
+    var pic = suzuImg(suzuPose()); if (pic) c.appendChild(html('div', null, pic));
+    c.appendChild(el('div', 'nowlead', td >= g.day ? (tone() === 'kana' ? 'きょうの もくひょう おわったね！ まだ やる？' : '今日の目標は達成。まだやる？') : (tone() === 'kana' ? 'いますぐ はじめる' : '今すぐ始める')));
+    var u = UNITS.length ? unitById(dst.unit || game.unitNow) : null;
+    if (KAI_MAX) c.appendChild(btn('btn nowgo', '▶ ' + T('keisan') + ' ' + at + '回目を はじめる（10問）', function () { welcomeGone = true; startKeisan(at); }));
+    else if (u) c.appendChild(btn('btn nowgo', '▶ ' + T('daily') + '（' + u.name + '）', function () { welcomeGone = true; startDaily(u.id); }));
+    if (KAI_MAX && u) c.appendChild(btn('linkbtn shu nowsub', T('daily') + '（' + u.name + '）→', function () { welcomeGone = true; startDaily(u.id); }));
+    return c;
+  }
+  var lastRenderKey = null;
   function renderCharCard() {
     var box = $('charCard'); if (!box) return; box.innerHTML = '';
     if (!game) initGame();
+    lastRenderKey = todayKey();
+    box.appendChild(nowCard());
     if (!welcomeGone && cute()) { if (!welEl) welEl = welcomeCard(); box.appendChild(welEl); }   // 立ち上げのときだけ 出す
     var lv = levelOf(), card = btn('ccard' + (cute() ? ' room' : ' plain'), null, function () { renderGrow(); show('grow'); });
     if (cute()) card.innerHTML = roomSVG();
@@ -3642,18 +4883,21 @@
     card.insertBefore(lab, card.firstChild);
     var info = el('div', 'cinfo');
     var nm = el('div', 'cname');
-    if (cute()) nm.appendChild(html('span', null, rankImg(stageOf(lv.level))));   // だんかいの バッジ
-    nm.appendChild(html('span', null, cute() ? game.name : kidName())); nm.appendChild(el('small', null, 'Lv.' + lv.level + (cute() ? '　' + STAGES[stageOf(lv.level)][0] + '　なかま ' + Object.keys(game.mates).length + 'びき' : '　★ ' + starsOf(lv.level) + 'こ')));
+    if (cute()) { nm.appendChild(html('span', null, rankImg(stageOf(lv.level)))); nm.appendChild(html('span', null, mainName())); nm.appendChild(el('small', null, 'Lv.' + lv.level + '　' + stageLabel(stageOf(lv.level)) + '　なかま ' + mateCount())); }
+    else { nm.appendChild(el('span', null, kidName())); nm.appendChild(el('small', null, 'Lv.' + lv.level + '　★ ' + starsOf(lv.level) + 'こ')); }
     info.appendChild(nm);
     var bar = el('div', 'xpbar'), fill = el('i'); fill.style.width = Math.round(lv.into / lv.need * 100) + '%'; bar.appendChild(fill); info.appendChild(bar);
     var tx = el('div', 'xptxt'); tx.appendChild(el('span', null, 'あと ' + (lv.need - lv.into) + ' ポイントで Lv.' + (lv.level + 1)));
     tx.appendChild(html('span', null, game.stamps[dayKey(new Date().toISOString())] ? '<b>スタンプ ✓</b>' : 'れんぞく ' + streak() + '日'));
     info.appendChild(tx);
+    var bud = buddyOf(todayKey());
+    if (bud) info.appendChild(el('div', 'goal', 'きょうは ' + bud.name + 'が いっしょ'));
     var nr = nextRewardLine(); if (nr) info.appendChild(html('div', 'nextrw', nr));
     info.appendChild(el('div', 'goal', goalLine()));
     card.appendChild(info);
     box.appendChild(card);
     box.appendChild(questCard());
+    box.appendChild(diaryCard(todayKey()));
     var soon = upcomingPlans(2, 14);
     if (soon.length) box.appendChild(planCard(soon));
   }
@@ -3665,6 +4909,114 @@
     row.appendChild(btn('tool', '＋', function () { set(Math.min(max, get() + sp)); save(); renderGrow(); }));
     return row;
   }
+  function accGrid(wearObj, list, tiara, inDress) {   // アクセサリー（いくつでも つけられる）
+    wearObj = wearObj || game.wear;
+    list = list || ACCS.filter(function (a) { return !(a.id === 'ribbon' && heroOn()); });   // 女の子は「リボン」タブで えらぶ
+    if (tiara === undefined) tiara = heroOn();
+    var ag = el('div', 'accs');
+    list.forEach(function (a) {
+      var un = a.ok(), nm = a.id === 'crown' && tiara ? 'ティアラ' : a.name;
+      var b = btn('acc' + (un ? '' : ' lock'), null, function () { if (!un) return; wearObj[a.id] = !wearObj[a.id]; save(); renderGrow(); renderCharCard(); if (inDress) backToDress(); });
+      b.setAttribute('aria-pressed', String(!!wearObj[a.id] && un));
+      b.appendChild(el('span', null, (un ? '' : '🔒 ') + nm)); b.appendChild(el('small', null, un ? (wearObj[a.id] ? 'つけている' : 'タップで つける') : a.need + ' で ひらく'));
+      ag.appendChild(b);
+    });
+    return ag;
+  }
+  var dressWho = 'hero';
+  function dressTargets() {   // きせかえ できる ひと（しゅじんこう・ドリまる・なかまに なった 子）
+    var t = [];
+    if (heroOn()) { t.push({ id: 'hero', name: hero().name, kind: 'hero' }); t.push({ id: 'dori', name: game.name, kind: 'animal', m: DORI_MATE }); }
+    MATES.forEach(function (m) { if (game.mates[m.id]) t.push({ id: m.id, name: m.name, kind: m.human ? 'human' : 'animal', m: m }); });
+    return t;
+  }
+  function whoSVG(t) {
+    if (t.kind === 'hero') return mainSVG({ stage: stageOf(levelOf().level), wear: game.wear, mood: 'happy' });
+    return '<svg class="char" viewBox="0 0 200 200" aria-hidden="true">' + (t.id === 'dori' ? doriInner(stageOf(levelOf().level), 'happy') : mateInner(t.m)) + '</svg>';
+  }
+  function backToDress() { var d = $('dressup'); if (d) d.scrollIntoView({ block: 'start' }); }
+  function renderDressup(box) {   // きせかえ（だれを → ふく・かみ・リボン・くつ・バッグ・そのほか）
+    if (!cute()) return;   // キャラを 出さない 学年には きせかえも 出さない
+    var targets = dressTargets(); if (!targets.length) return;
+    var tg = targets.filter(function (x) { return x.id === dressWho; })[0] || targets[0], lv = levelOf().level;
+    dressWho = tg.id;
+    box.appendChild(html('h2', 'sec', 'きせかえ <small>' + (heroOn() ? 'しゅじんこうも なかまも' : 'なかまを') + ' きせかえられる</small>'));
+    var p = el('div', 'panel');
+    p.id = 'dressup';
+    p.appendChild(el('div', 'dwhot', 'だれを きせかえる？'));
+    var who = el('div', 'dwho');
+    targets.forEach(function (t) {
+      var b = btn('dw', null, function () { dressWho = t.id; renderGrow(); backToDress(); });
+      b.setAttribute('aria-pressed', String(t.id === tg.id));
+      b.innerHTML = whoSVG(t);
+      b.appendChild(el('span', null, t.name));
+      who.appendChild(b);
+    });
+    p.appendChild(who);
+    var g = el('div', 'dressup'), pv = el('div', 'dprev'), ctl = el('div');
+    pv.appendChild(html('div', null, whoSVG(tg)));
+    pv.appendChild(el('b', null, tg.name));
+    pv.appendChild(el('small', null, tg.kind === 'hero' ? stageLabel(stageOf(lv)) : tg.id === 'dori' ? 'さいしょの なかま' : 'なかま'));
+    if (tg.kind === 'hero' || tg.id === 'dori') {   // なまえを かえる（しゅじんこう・ドリまる）
+      var nf = el('div', 'dname'), ni = el('input');
+      ni.type = 'text'; ni.maxLength = 10; ni.value = tg.name; ni.setAttribute('aria-label', 'なまえ');
+      var setName = function () {
+        var v = ni.value.trim(); if (!v) { ni.value = tg.name; return; }
+        if (tg.kind === 'hero') hero().name = v.slice(0, 10); else game.name = v.slice(0, 10);
+        save(); renderGrow(); renderCharCard(); backToDress(); toastText('なまえを「' + v.slice(0, 10) + '」に したよ');
+      };
+      ni.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); setName(); } });
+      nf.appendChild(el('label', null, 'なまえ'));
+      nf.appendChild(ni);
+      nf.appendChild(btn('btn sm', 'きめる', setName));
+      pv.appendChild(nf);
+    }
+    g.appendChild(pv);
+    var look = tg.kind === 'hero' ? hero() : mateLook(tg.m), def = tg.m && tg.m.human ? tg.m.human : {};
+    var redress = function () { save(); renderGrow(); renderCharCard(); backToDress(); };
+    var pickRow = function (title, arr, key) {
+      ctl.appendChild(el('h4', null, title));
+      var row = el('div', 'accs');
+      arr.forEach(function (x) {
+        var un = lv >= x[2] || def[key] === x[0], b = btn('acc' + (un ? '' : ' lock'), null, function () { if (!un) return; look[key] = x[0]; redress(); });
+        b.setAttribute('aria-pressed', String(un && look[key] === x[0]));
+        b.appendChild(el('span', null, (un ? '' : '🔒 ') + x[1])); b.appendChild(el('small', null, un ? (look[key] === x[0] ? 'いま これ' : 'タップで かえる') : 'Lv.' + x[2] + ' で ひらく'));
+        row.appendChild(b);
+      });
+      ctl.appendChild(row);
+    };
+    var colorRow = function (title, arr, key) {
+      ctl.appendChild(el('h4', null, title));
+      var sws = el('div', 'swatches');
+      arr.forEach(function (c) { var b = btn('sw', null, function () { look[key] = c; redress(); }); b.style.background = c; if (c === '#fffaf2') b.style.boxShadow = 'inset 0 0 0 1px #cfc8b8'; b.setAttribute('aria-pressed', String(look[key] === c)); b.setAttribute('aria-label', title); sws.appendChild(b); });
+      ctl.appendChild(sws);
+    };
+    if (tg.kind === 'animal') {   // どうぶつ・ドリまる は アクセサリー
+      ctl.appendChild(el('h4', null, 'アクセサリー（いくつでも つけられる）'));
+      ctl.appendChild(accGrid(look.wear, ANIMAL_ACCS.concat(ACCS.filter(function (a) { return a.id !== 'ribbon'; })), false, true));
+      colorRow('リボン・ちょうネクタイ・はな・マフラーの いろ', ITEM_COLORS, 'accColor');
+    } else {
+      var tabs = el('div', 'tabs inpage dtabs');
+      [['dress', '👗 ふく'], ['hair', '💇 かみ'], ['ribbon', '🎀 リボン'], ['shoes', '👟 くつ'], ['bag', '👜 バッグ'], ['other', '💍 そのほか']].forEach(function (t) {
+        var b = btn('tab', t[1], function () { dressTab = t[0]; renderGrow(); backToDress(); });
+        b.setAttribute('aria-pressed', String(dressTab === t[0])); tabs.appendChild(b);
+      });
+      ctl.appendChild(tabs);
+      if (dressTab === 'dress') { pickRow('ふく', DRESSES, 'dress'); colorRow('ふくの いろ', DRESS_COLORS, 'dressColor'); }
+      if (dressTab === 'hair') { pickRow('かみがた', HAIRS, 'hair'); colorRow('かみの いろ', HAIR_COLORS, 'hairColor'); }
+      if (dressTab === 'ribbon') { pickRow('リボン・かみかざり', HAIR_ACCS, 'hairAcc'); colorRow('リボンの いろ', ITEM_COLORS, 'accColor'); }
+      if (dressTab === 'shoes') { pickRow('くつ', SHOES, 'shoes'); colorRow('くつの いろ', ITEM_COLORS, 'shoesColor'); }
+      if (dressTab === 'bag') { pickRow('バッグ', BAGS, 'bag'); colorRow('バッグの いろ', ITEM_COLORS, 'bagColor'); }
+      if (dressTab === 'other') {
+        pickRow('ネックレス', NECKS, 'neck');
+        ctl.appendChild(el('h4', null, 'ぼうし・めがね など（メダルや レベルで ふえる）'));
+        ctl.appendChild(accGrid(tg.kind === 'hero' ? game.wear : look.wear, ACCS.filter(function (a) { return a.id !== 'ribbon'; }), true, true));
+      }
+    }
+    g.appendChild(ctl);
+    p.appendChild(g);
+    box.appendChild(p);
+  }
   function renderGrow() {
     var box = $('grow'); box.innerHTML = ''; cur = null; $('bar').hidden = true;
     if (!game) initGame();
@@ -3673,10 +5025,10 @@
     var big = el('div', 'gbig');
     if (isCute) {
       big.appendChild(el('div', 'bubble', line(m)));
-      var nm = btn('cname', game.name + ' ✎', function () { var v = prompt('なまえを つけよう', game.name); if (v && v.trim()) { game.name = v.trim().slice(0, 10); save(); renderGrow(); } });
+      var nm = btn('cname', mainName() + ' ✎', function () { var v = prompt('なまえを つけよう', mainName()); if (v && v.trim()) { if (heroOn()) hero().name = v.trim().slice(0, 10); else game.name = v.trim().slice(0, 10); save(); renderGrow(); } });
       nm.style.cssText = 'background:none;border:0;color:inherit'; big.appendChild(nm);
       var next = STAGES[st + 1];
-      big.appendChild(el('div', 'stage', 'Lv.' + lv.level + '　' + STAGES[st][0] + (next ? '　→ Lv.' + next[1] + 'で ' + next[0] + 'に' : '　（さいこう）')));
+      big.appendChild(el('div', 'stage', 'Lv.' + lv.level + '　' + stageLabel(st) + (next ? '　→ Lv.' + next[1] + 'で ' + stageLabel(st + 1) + 'に' : '　（さいこう）')));
     } else {
       big.appendChild(el('div', 'cname', kidName()));
       big.appendChild(el('div', 'stage', 'Lv.' + lv.level + '　' + gradeInfo().name));
@@ -3688,6 +5040,7 @@
     var stn = starsOf(lv.level);
     box.appendChild(html('div', 'stars', (stn ? new Array(stn + 1).join('★') : '☆') + '<small>' + (stn ? '★ ' + stn + 'こ' : 'Lv.10で ★が 1つ もらえる') + '　（10レベルごとに 1つ ふえる）</small>'));
     var nrl2 = nextRewardLine(); if (nrl2) box.appendChild(html('p', 'nextrw', nrl2));
+    renderDressup(box);
     box.appendChild(html('h2', 'sec', 'レベルの スピード <small>ポイントの たまり方</small>'));
     var lp2 = el('div', 'panel');
     lp2.appendChild(stepper('スピード', lvSpeedIdx, function (v) { setLvSpeed(LV_SPEEDS[v][1]); }, 0, LV_SPEEDS.length - 1, '', function (v) { return LV_SPEEDS[v][0] + '（1レベル ' + LV_SPEEDS[v][1] + 'ポイント）'; }));
@@ -3709,30 +5062,41 @@
     renderCommonTail(box);
   }
   function renderCuteParts(box) {
-    box.appendChild(html('h2', 'sec', 'なかま <small>' + Object.keys(game.mates).length + ' / ' + MATES.length + '</small>'));
+    box.appendChild(html('h2', 'sec', 'なかま <small>' + mateCount() + ' / ' + (MATES.length + (heroOn() ? 1 : 0)) + '　べんきょうすると あつまって くる</small>'));
     var mg = el('div', 'medals');
+    if (heroOn()) {
+      var dm = el('div', 'medal');
+      dm.appendChild(html('div', 'mate', '<svg class="char" viewBox="0 0 200 200" aria-hidden="true">' + doriInner(st, 'happy') + '</svg>'));
+      dm.appendChild(btn('linkbtn', game.name + ' ✎', function () { var v = prompt('ドリまるの なまえ', game.name); if (v && v.trim()) { game.name = v.trim().slice(0, 10); save(); renderGrow(); } }));
+      dm.appendChild(el('small', null, 'さいしょの なかま'));
+      dm.appendChild(btn('linkbtn shu', '👗 きせかえ', function () { dressWho = 'dori'; renderGrow(); backToDress(); }));
+      mg.appendChild(dm);
+    }
     MATES.forEach(function (mt) {
       var got = game.mates[mt.id], d = el('div', 'medal' + (got ? '' : ' lock'));
-      d.appendChild(html('div', 'mate', charSVG({ stage: 2, color: got ? mt.color : '#cfc8b8', sp: mt.sp, mood: got ? 'happy' : 'normal', wear: {} })));
-      d.appendChild(el('b', null, got ? mt.name : '？？？')); d.appendChild(el('small', null, got ? fmtDay(dayKey(got)) + 'に なかまに' : mt.need + ' で なかまに'));
+      d.appendChild(html('div', 'mate', '<svg class="char" viewBox="0 0 200 200" aria-hidden="true">' + mateInner(mt, !got) + '</svg>'));
+      d.appendChild(el('b', null, got ? mt.name : '？？？'));
+      d.appendChild(el('small', null, got ? (buddyCount(mt.id) ? 'いっしょに といた ' + buddyCount(mt.id) + 'かい' : fmtDay(dayKey(got)) + 'に なかまに') : mt.need + ' で なかまに'));
+      if (got) d.appendChild(btn('linkbtn shu', '👗 きせかえ', function () { dressWho = mt.id; renderGrow(); backToDress(); }));
       mg.appendChild(d);
     });
     box.appendChild(mg);
 
-    box.appendChild(html('h2', 'sec', 'ドリまるの いろ'));
+    box.appendChild(html('h2', 'sec', heroOn() ? game.name + '（なかま）の いろ' : 'ドリまるの いろ'));
     var sws = el('div', 'swatches');
     COLORS.forEach(function (c) { var b = btn('sw', null, function () { game.color = c; save(); renderGrow(); }); b.style.background = c; b.setAttribute('aria-pressed', String(c === game.color)); b.setAttribute('aria-label', 'いろ'); sws.appendChild(b); });
     box.appendChild(sws);
 
-    box.appendChild(html('h2', 'sec', 'アクセサリー <small>メダルや レベルで ふえる</small>'));
-    var ag = el('div', 'accs');
-    ACCS.forEach(function (a) {
-      var un = a.ok(), b = btn('acc' + (un ? '' : ' lock'), null, function () { if (!un) return; game.wear[a.id] = !game.wear[a.id]; save(); renderGrow(); });
-      b.setAttribute('aria-pressed', String(!!game.wear[a.id] && un));
-      b.appendChild(el('span', null, (un ? '' : '🔒 ') + a.name)); b.appendChild(el('small', null, un ? (game.wear[a.id] ? 'つけている' : 'タップで つける') : a.need + ' で ひらく'));
-      ag.appendChild(b);
+    if (!heroOn()) { box.appendChild(html('h2', 'sec', 'アクセサリー <small>メダルや レベルで ふえる</small>')); box.appendChild(accGrid()); }
+    box.appendChild(html('h2', 'sec', 'しゅじんこう'));
+    var hp = el('div', 'panel'), ht = el('div', 'tabs inpage');
+    [[true, '👧 女の子（' + hero().name + '）'], [false, '🥚 ドリまる']].forEach(function (o) {
+      var b = btn('tab', o[1], function () { hero().on = o[0]; save(); syncFace(); renderGrow(); renderCharCard(); });
+      b.setAttribute('aria-pressed', String(heroOn() === o[0])); ht.appendChild(b);
     });
-    box.appendChild(ag);
+    hp.appendChild(ht);
+    hp.appendChild(el('p', 'muted', heroOn() ? '女の子が しゅじんこう。ドリまるは さいしょの なかまとして いっしょに います。きせかえは 上の「きせかえ」で。' : 'ドリまるが しゅじんこう（v31までと 同じ）。レベルも なかまも そのままです。'));
+    box.appendChild(hp);
 
     box.appendChild(html('h2', 'sec', 'へやの かざり <small>レベルで ふえる</small>'));
     var dg = el('div', 'accs');
@@ -4222,8 +5586,7 @@
     }, function () { acct.ready = true; });
   }
   function bootApp() {
-    acct.booted = true;
-    setTimeout(hideSplash, 120);   // 画面が できてから 消す
+    acct.booted = true; hideSplash(); syncFace();
     if (QS.gen) { renderPrint(); show('print'); document.body.classList.add('print-mode'); return; }
     if (QS.paid === '1' && acct.user) { history.replaceState(null, '', location.pathname); var n = 0; (function poll() { fetchEnt().then(function () { if (entInfo().state === 'active' || n++ > 6) { toastText(entInfo().state === 'active' ? '🎉 ご購入 ありがとうございます' : '状態の 更新に 時間が かかって います'); bootApp(); } else setTimeout(poll, 2000); }); })(); return; }
     if (hasCloud() && !acct.user) { renderAccount(); show('account'); return; }
@@ -4235,19 +5598,10 @@
   var presetAdded = applyPresetPages();
   initGame(); save();
 
-  // 起動画面：画面が できたら そっと 消す（さいてい 0.5秒は 出す）
-  var splashT0 = Date.now();
-  function hideSplash() {
-    var sp = document.getElementById('splash'); if (!sp) return;
-    setTimeout(function () {
-      sp.classList.add('out');
-      setTimeout(function () { if (sp.parentNode) sp.remove(); }, 600);
-    }, Math.max(0, 500 - (Date.now() - splashT0)));
-  }
-
   // ---------- boot ----------
+  function hideSplash() { var sp = document.getElementById('splash'); if (!sp || sp.__out) return; sp.__out = 1; setTimeout(function () { sp.classList.add('out'); setTimeout(function () { if (sp.parentNode) sp.remove(); }, 600); }, QS.gen ? 0 : 500); }
+  setTimeout(hideSplash, 6000);   // つながらない ときの ほけん
   if (hasCloud()) { cloudInit().then(bootApp, bootApp); } else bootApp();
-  setTimeout(hideSplash, 6000);   // つながらない ときでも かならず 消す
 })();
 </script>
 
