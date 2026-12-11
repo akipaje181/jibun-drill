@@ -213,7 +213,7 @@
   .fixhd .spose{height:78px; margin:0 auto 2px}
   .gres .spose{height:100px; margin:8px auto 0}
   .cheer .spose{height:min(30vh,230px); animation:cheerPop .55s cubic-bezier(.2,1.4,.5,1)}
-  .top .sface{height:30px; width:auto; margin-right:-4px; flex:0 0 auto}
+  .top .sface{height:30px; width:auto; object-fit:contain; margin-right:-4px; flex:0 0 auto}
   .rankb{height:34px; width:auto; vertical-align:-9px; margin-right:6px}
   .gbig .rankb{height:46px; vertical-align:-12px}
   .fxwrap{position:relative; display:grid; place-items:center; width:100%; margin-top:6px}
@@ -3824,7 +3824,7 @@
   var LOOK_KEYS = ['hair', 'hairColor', 'dress', 'dressColor', 'hairAcc', 'accColor', 'shoes', 'shoesColor', 'bag', 'bagColor', 'neck'];
   var KIND_DEF = {   // しゅじんこうの はじめの すがた（この すがたは レベルに 関係なく えらべる）
     girl: { hair: 'long', hairColor: '#6b4a2f', dress: 'onepiece', dressColor: '#f49ac1', hairAcc: 'none', accColor: '#f06b8a', shoes: 'basic', shoesColor: '#8a5a3c', bag: 'none', bagColor: '#e2574c', neck: 'none' },
-    boy: { hair: 'short', hairColor: '#2b2620', dress: 'shorts', dressColor: '#7ec8e3', hairAcc: 'none', accColor: '#4d8fd6', shoes: 'sneaker', shoesColor: '#4b5b7a', bag: 'none', bagColor: '#4d6fb0', neck: 'none' }
+    boy: { hair: 'short', hairColor: '#6b4a2f', dress: 'shorts', dressColor: '#7ec8e3', hairAcc: 'none', accColor: '#4d8fd6', shoes: 'sneaker', shoesColor: '#4b5b7a', bag: 'none', bagColor: '#4d6fb0', neck: 'none' }
   };
   var HERO_LINES = {
     happy: ['きょうも がんばったね！', 'いっしょに できて たのしい！', 'つぎも いっしょに やろうね', 'みんなも よろこんでるよ'],
@@ -3902,12 +3902,12 @@
   // 絵の すず。pose は 9まい（stand/cheer/write/think/rest/morning/medal/sleep/face）
   function suzuImg(pose, cls) {   // しゅじんこうが 女の子の ときは 絵、ドリまるの ときは ドリまる、キャラなしの 学年は 何も 出さない
     if (!cute()) return '';
-    if (girlOn()) return '<img class="' + (cls || 'spose') + '" src="./img/suzu-' + pose + '.webp" alt="" loading="lazy">';
+    if (heroOn()) return '<img class="' + (cls || 'spose') + '" src="./img/' + (boyOn() ? 'boy' : 'suzu') + '-' + pose + '.webp" alt="" loading="lazy">';
     var mood = pose === 'cheer' || pose === 'medal' ? 'excited' : pose === 'think' || pose === 'sleep' ? 'normal' : 'happy';
     if (pose === 'sleep') mood = 'sleep';
     return mainSVG({ stage: stageOf(levelOf().level), color: game.color, wear: game.wear, mood: mood }).replace('class="char"', 'class="char ' + (cls || 'spose') + '"');
   }
-  function syncFace() { var f = $('sface'); if (f) f.hidden = !(game && girlOn()); }
+  function syncFace() { var f = $('sface'); if (!f) return; var on = !!(game && heroOn()); if (on) f.src = './img/' + (boyOn() ? 'boy' : 'suzu') + '-face.webp'; f.hidden = !on; }
   function suzuPose() {   // いまの ようすで ポーズを えらぶ（奨也の道の pose と 同じ 考え方）
     var h = new Date().getHours(), k = todayKey(), td = sheetsOnDay(k);
     if (h >= 21 || h < 6) return 'sleep';
