@@ -3678,7 +3678,7 @@
     var sk = o.skin || '#fbe0cc', skd = shade(sk, -28), w = o.wear || {}, m = o.mood || 'normal', st = o.stage || 0;
     var hair = o.hair || 'long', dress = o.dress || 'onepiece', s = '';
     var long = dress === 'princess' || dress === 'star';
-    var shoes = o.shoes || 'basic', shc = o.shoesColor || (dress === 'shorts' ? '#4b5b7a' : shade(dc, -55)), shd = shade(shc, -40);
+    var shoes = o.shoes || 'basic', shc = o.shoesColor || (dress === 'shorts' || dress === 'parka' || dress === 'soccer' || dress === 'jacket' ? '#4b5b7a' : shade(dc, -55)), shd = shade(shc, -40);
     var bag = o.bag || 'none', bc = o.bagColor || '#e2574c', bd = shade(bc, -45);
     var ha = o.hairAcc || (w.ribbon ? 'ribbon' : 'none'), ac = o.accColor || '#f06b8a', neck = o.neck || 'none';
     // うしろの かざり（マント・かみの うしろ）
@@ -3737,6 +3737,18 @@
       s += shoeSVG(true);
     } else if (dress === 'shorts') {
       s += '<path d="M78 122 L122 122 L126 156 L74 156 Z" fill="' + dc + '"/><path d="M76 154 L124 154 L126 172 L103 172 L100 162 L97 172 L74 172 Z" fill="#4b5b7a"/>';
+    } else if (dress === 'parka') {
+      s += '<path d="M76 118 Q100 136 124 118 L128 128 Q100 146 72 128 Z" fill="' + dd + '"/>';
+      s += '<path d="M78 122 L122 122 L127 158 L73 158 Z" fill="' + dc + '"/><path d="M86 142 h28 l3 14 h-34 z" fill="' + dd + '" opacity=".55"/><path d="M94 124 v14 M106 124 v14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
+      s += '<path d="M76 156 L124 156 L126 172 L103 172 L100 163 L97 172 L74 172 Z" fill="#4b5b7a"/>';
+    } else if (dress === 'soccer') {
+      s += '<path d="M78 122 L122 122 L126 154 L74 154 Z" fill="' + dc + '"/><path d="M90 122 L100 132 L110 122 Z" fill="#fff"/><path d="M78 122 L74 154 h8 L84 122 Z M122 122 L126 154 h-8 L116 122 Z" fill="#fff" opacity=".85"/>';
+      s += '<text x="100" y="149" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif" fill="#fff">10</text>';
+      s += '<path d="M76 152 L124 152 L126 170 L103 170 L100 161 L97 170 L74 170 Z" fill="#fff" stroke="' + dd + '" stroke-width="1.5"/>';
+    } else if (dress === 'jacket') {
+      s += '<path d="M80 122 L120 122 L124 156 L76 156 Z" fill="#fff"/><path d="M78 122 L96 122 L92 158 L73 158 Z M122 122 L104 122 L108 158 L127 158 Z" fill="' + dc + '"/><path d="M96 122 L90 138 L94 142 Z M104 122 L110 138 L106 142 Z" fill="' + dd + '"/>';
+      s += '<path d="M97 124 l3 5 3 -5 z" fill="#e2574c"/><path d="M98.5 129 L97 146 L100 150 L103 146 L101.5 129 Z" fill="#e2574c"/>';
+      s += '<path d="M76 156 L124 156 L126 172 L103 172 L100 163 L97 172 L74 172 Z" fill="#3a4257"/>';
     }
     // そでの ふくらみ
     var sl = dress === 'princess' || dress === 'star' || dress === 'party' ? 13 : 10, slc = dress === 'sailor' || dress === 'frill' ? '#fff' : dc;
@@ -3758,6 +3770,8 @@
     if (neck === 'star') s += '<path d="M88 122 Q100 136 112 122" stroke="#d9b44a" stroke-width="1.5" fill="none"/><path transform="translate(100 137) scale(.62)" d="' + STAR_D + '" fill="#ffd166" stroke="#e6a100" stroke-width="1.2"/>';
     // まえがみ（かみの 上）
     if (hair === 'short') s += '<path d="M56 86 Q50 30 100 30 Q150 30 144 86 Q140 62 124 56 Q112 68 96 60 Q80 70 66 62 Q58 70 56 86 Z" fill="' + hc + '"/>';
+    else if (hair === 'spiky') s += '<path d="M56 84 Q52 50 64 40 L60 22 L78 32 L84 12 L98 28 L112 10 L120 30 L138 20 L136 40 Q148 52 144 84 Q140 64 128 56 L118 66 L108 56 L96 68 L86 56 L74 66 L66 58 Q58 68 56 84 Z" fill="' + hc + '"/>';
+    else if (hair === 'mash') s += '<path d="M54 94 Q44 28 100 28 Q156 28 146 94 Q144 76 138 72 Q100 60 62 72 Q56 76 54 94 Z" fill="' + hc + '"/>';
     else s += '<path d="M54 92 Q46 28 100 28 Q154 28 146 92 Q142 66 128 56 Q118 72 100 62 Q84 74 70 58 Q58 68 54 92 Z" fill="' + hc + '"/>';
     s += '<path d="M72 44 q16 -10 34 -8" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".35"/>';
     // め
@@ -3792,9 +3806,9 @@
     return s;
   }
 
-  var HAIRS = [['long', 'ロング', 1], ['twin', 'ツインテール', 1], ['bob', 'ボブ', 1], ['pony', 'ポニーテール', 5], ['odango', 'おだんご', 12], ['wavy', 'ふわふわロング', 20], ['short', 'ショート', 1]];
+  var HAIRS = [['long', 'ロング', 1], ['twin', 'ツインテール', 1], ['bob', 'ボブ', 1], ['pony', 'ポニーテール', 5], ['odango', 'おだんご', 12], ['wavy', 'ふわふわロング', 20], ['short', 'ショート', 1], ['spiky', 'ツンツン', 1], ['mash', 'マッシュ', 1]];
   var HAIR_COLORS = ['#6b4a2f', '#2b2620', '#a0673a', '#c98b4a', '#e9c46a', '#8a5a8f'];
-  var DRESSES = [['onepiece', 'ワンピース', 1], ['frill', 'フリルスカート', 3], ['sailor', 'セーラーふく', 7], ['party', 'パーティードレス', 15], ['yukata', 'ゆかた', 30], ['princess', 'プリンセスドレス', 45], ['star', 'ほしの ドレス', 70], ['shorts', 'Tシャツと ズボン', 1]];
+  var DRESSES = [['onepiece', 'ワンピース', 1], ['frill', 'フリルスカート', 3], ['sailor', 'セーラーふく', 7], ['party', 'パーティードレス', 15], ['yukata', 'ゆかた', 30], ['princess', 'プリンセスドレス', 45], ['star', 'ほしの ドレス', 70], ['shorts', 'Tシャツと ズボン', 1], ['parka', 'パーカー', 1], ['soccer', 'サッカーの ユニフォーム', 5], ['jacket', 'ジャケット', 12]];
   var DRESS_COLORS = ['#f49ac1', '#7ec8e3', '#c9a3ff', '#8fd18f', '#ffb27a', '#e2574c', '#4d6fb0', '#f4c14d'];
   var SHOES = [['basic', 'ローファー', 1], ['sneaker', 'スニーカー', 1], ['strap', 'ストラップシューズ', 4], ['sandal', 'サンダル', 9], ['boots', 'ブーツ', 14], ['ribbonshoe', 'リボンの くつ', 22], ['glass', 'ガラスの くつ', 50]];
   var BAGS = [['none', 'なし', 1], ['randoseru', 'ランドセル', 1], ['pochette', 'ポシェット', 2], ['tote', 'トートバッグ', 6], ['backpack', 'リュック', 10], ['heart', 'ハートの バッグ', 16], ['basket', 'かごバッグ', 25], ['star', 'ほしの バッグ', 40]];
@@ -3806,6 +3820,12 @@
   ];
   var dressTab = 'dress';
   var HERO_STAGES = ['はじめまして', 'おしゃれ さん', 'きらきら さん', 'スター', 'きらめき スター', 'プリンセス', 'でんせつの プリンセス'];
+  var BOY_STAGES = ['はじめまして', 'がんばり やさん', 'きらきら くん', 'スター', 'きらめき スター', 'ヒーロー', 'でんせつの ヒーロー'];
+  var LOOK_KEYS = ['hair', 'hairColor', 'dress', 'dressColor', 'hairAcc', 'accColor', 'shoes', 'shoesColor', 'bag', 'bagColor', 'neck'];
+  var KIND_DEF = {   // しゅじんこうの はじめの すがた（この すがたは レベルに 関係なく えらべる）
+    girl: { hair: 'long', hairColor: '#6b4a2f', dress: 'onepiece', dressColor: '#f49ac1', hairAcc: 'none', accColor: '#f06b8a', shoes: 'basic', shoesColor: '#8a5a3c', bag: 'none', bagColor: '#e2574c', neck: 'none' },
+    boy: { hair: 'short', hairColor: '#2b2620', dress: 'shorts', dressColor: '#7ec8e3', hairAcc: 'none', accColor: '#4d8fd6', shoes: 'sneaker', shoesColor: '#4b5b7a', bag: 'none', bagColor: '#4d6fb0', neck: 'none' }
+  };
   var HERO_LINES = {
     happy: ['きょうも がんばったね！', 'いっしょに できて たのしい！', 'つぎも いっしょに やろうね', 'みんなも よろこんでるよ'],
     normal: ['きょうも いっしょに がんばろう！', 'どれから やる？', '1もんだけでも やってみよう', 'なかまが まってるよ'],
@@ -3813,8 +3833,13 @@
     excited: ['レベルアップ！ やったー！', 'あたらしい ふくが きられるかも！']
   };
   function hero() {
-    if (!game.hero) game.hero = { on: true, name: kidName() || 'わたし', hair: 'long', hairColor: HAIR_COLORS[0], dress: 'onepiece', dressColor: DRESS_COLORS[0] };
+    if (!game.hero) {
+      var pk0 = (profile() && profile().hero) || 'girl', kd0 = pk0 === 'boy' ? 'boy' : 'girl', d0 = KIND_DEF[kd0];
+      game.hero = { on: pk0 !== 'dori', kind: kd0, name: kidName() || 'わたし', v33: 1 };
+      LOOK_KEYS.forEach(function (k) { game.hero[k] = d0[k]; });
+    }
     var h = game.hero;
+    if (!h.kind) h.kind = 'girl';
     if (!h.v33) {   // v33: なまえを「すず」に（v32の はじめの なまえ だけ）・くつ／バッグ／かみかざり／ネックレス
       if (!h.hairAcc) h.hairAcc = game.wear && game.wear.ribbon ? 'ribbon' : 'none';
       if (!h.accColor) h.accColor = '#f06b8a';
@@ -3828,8 +3853,22 @@
     return h;
   }
   function heroOn() { return !!(game && cute() && hero().on); }
+  function boyOn() { return heroOn() && hero().kind === 'boy'; }
+  function girlOn() { return heroOn() && hero().kind !== 'boy'; }
+  function heroKind() { return !heroOn() ? 'dori' : hero().kind === 'boy' ? 'boy' : 'girl'; }
+  function setHeroKind(k) {   // girl / boy / dori。女の子と 男の子の きせかえは べつべつに おぼえて おく
+    var h = hero();
+    if (k === 'dori') { h.on = false; return; }
+    if (h.kind !== k) {
+      if (!h.looks) h.looks = {};
+      var cur = {}; LOOK_KEYS.forEach(function (x) { cur[x] = h[x]; }); h.looks[h.kind] = cur;
+      var nx = h.looks[k] || KIND_DEF[k]; LOOK_KEYS.forEach(function (x) { h[x] = nx[x]; });
+      h.kind = k;
+    }
+    h.on = true;
+  }
   function mainName() { return heroOn() ? hero().name : game.name; }
-  function stageLabel(i) { return heroOn() ? HERO_STAGES[i] : STAGES[i][0]; }
+  function stageLabel(i) { return boyOn() ? BOY_STAGES[i] : heroOn() ? HERO_STAGES[i] : STAGES[i][0]; }
   function lvOpen(x) { return levelOf().level >= x[2]; }
   function findIn(arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i][0] === id) return arr[i]; return arr[0]; }
   function lookOpts(h, o, def) {   // すがた h → heroInner の オプション。def＝その子の はじめの すがた（ロックしない）
@@ -3840,7 +3879,7 @@
       shoes: pick(SHOES, h.shoes, 'shoes'), shoesColor: h.shoesColor, bag: pick(BAGS, h.bag, 'bag'), bagColor: h.bagColor,
       hairAcc: pick(HAIR_ACCS, h.hairAcc, 'hairAcc'), accColor: h.accColor, neck: pick(NECKS, h.neck, 'neck'), stage: o.stage, mood: o.mood, wear: w };
   }
-  function heroOpts(o) { return lookOpts(hero(), o); }
+  function heroOpts(o) { return lookOpts(hero(), o, KIND_DEF[hero().kind === 'boy' ? 'boy' : 'girl']); }
   var DORI_MATE = { id: 'dori' };   // しゅじんこうが 女の子の ときの ドリまる
   var ANIMAL_ACCS = [
     { id: 'ribbon', name: 'リボン', need: 'さいしょから', ok: function () { return true; } },
@@ -3863,11 +3902,12 @@
   // 絵の すず。pose は 9まい（stand/cheer/write/think/rest/morning/medal/sleep/face）
   function suzuImg(pose, cls) {   // しゅじんこうが 女の子の ときは 絵、ドリまるの ときは ドリまる、キャラなしの 学年は 何も 出さない
     if (!cute()) return '';
-    if (heroOn()) return '<img class="' + (cls || 'spose') + '" src="./img/suzu-' + pose + '.webp" alt="" loading="lazy">';
+    if (girlOn()) return '<img class="' + (cls || 'spose') + '" src="./img/suzu-' + pose + '.webp" alt="" loading="lazy">';
     var mood = pose === 'cheer' || pose === 'medal' ? 'excited' : pose === 'think' || pose === 'sleep' ? 'normal' : 'happy';
-    return charSVG({ stage: stageOf(levelOf().level), color: game.color, wear: game.wear, mood: mood }).replace('class="char"', 'class="char ' + (cls || 'spose') + '"');
+    if (pose === 'sleep') mood = 'sleep';
+    return mainSVG({ stage: stageOf(levelOf().level), color: game.color, wear: game.wear, mood: mood }).replace('class="char"', 'class="char ' + (cls || 'spose') + '"');
   }
-  function syncFace() { var f = $('sface'); if (f) f.hidden = !(game && heroOn()); }
+  function syncFace() { var f = $('sface'); if (f) f.hidden = !(game && girlOn()); }
   function suzuPose() {   // いまの ようすで ポーズを えらぶ（奨也の道の pose と 同じ 考え方）
     var h = new Date().getHours(), k = todayKey(), td = sheetsOnDay(k);
     if (h >= 21 || h < 6) return 'sleep';
@@ -3888,7 +3928,7 @@
     return charInner({ stage: 2, color: m.color, sp: m.sp, mood: 'happy', wear: la.wear, accColor: la.accColor });
   }
   function mateCount() { return Object.keys(game.mates).length + (heroOn() ? 1 : 0); }   // しゅじんこうの ときは ドリまるも なかま
-  function accName(a) { return a.id === 'crown' && heroOn() ? 'ティアラ' : a.name; }
+  function accName(a) { return a.id === 'crown' && girlOn() ? 'ティアラ' : a.name; }
 
 
   // マイルーム の 絵。まど（じかんで 昼夜）・カレンダー・本だな（5まいで 1さつ）・つくえ・ドリまる・なかま・かざり
@@ -4621,7 +4661,7 @@
         + '<li><b>きょうの あいぼう</b>：まるつけの あと、きょうの なかまが となりに 出て ひとこと 言います。あいぼうは 毎日 かわります。「いっしょに ○かいめ」は やるほど ふえて、へりません。</li>'
         + '<li>きょう だれが あいぼうかは、ホームの へやの カードにも 出ます。</li></ul>'],
       ['👧', 'しゅじんこうと なかま・きせかえ', '<ul>'
-        + '<li>しゅじんこうは 女の子（はじめの なまえは じぶんの なまえ）。ドリまるに かえたい ときは マイルームの「しゅじんこう」で えらべます。なまえは マイルームの「きせかえ」の <span class="k">なまえ</span> に 書いて <span class="k">きめる</span> で いつでも かえられます。ドリまるは <b>さいしょの なかま</b>です。</li>'
+        + '<li>しゅじんこうは <b>女の子・男の子・ドリまる</b>から えらべます（はじめの なまえは じぶんの なまえ）。マイルームの「しゅじんこう」で いつでも かえられます。なまえは マイルームの「きせかえ」の <span class="k">なまえ</span> に 書いて <span class="k">きめる</span> で いつでも かえられます。ドリまるは <b>さいしょの なかま</b>です。</li>'
         + '<li>べんきょうや クエストを つづけると、<b>なかまが へやに あつまって きます</b>。どうぶつの なかまと、ひなちゃん・そうたくん・ここちゃん・みらいさん などの ともだち。だれが どうすると くるかは マイルームの「なかま」に 出ています。</li>'
         + '<li><b>きせかえ</b>（マイルーム）は タブで えらびます：👗 ふく／💇 かみ／🎀 リボン・かみかざり／👟 くつ／👜 バッグ／💍 そのほか（ネックレス・ぼうし・めがね など）。くつ・バッグ・リボンは いろも かえられます。レベルが 上がると ふくや かみがたが ふえます（パーティードレスは Lv.15、プリンセスドレスは Lv.45 など）。</li>'
         + '<li>なかまが ふえた ときや、あたらしい ふくが きられる ときは、まるつけの あとに おしらせが 出ます。</li>'
@@ -4646,7 +4686,7 @@
         + '<li>日を タップすると、その日 やった ことが 見られます。</li></ul>']
     ],
     oya: [
-      ['👧', 'しゅじんこうの きりかえ', '<p>キャラクターを 出す 学年（小学生）では、しゅじんこうは オリジナルの 女の子です（ドリまるは さいしょの なかま）。</p><ul>'
+      ['👧', 'しゅじんこうの きりかえ', '<p>キャラクターを 出す 学年（小学生）では、しゅじんこうを <b>女の子・男の子・ドリまる</b>から えらべます。はじめに 登録の 画面で えらび、あとから マイルーム →「しゅじんこう」で かえられます。</p><ul>'
         + '<li>もとの ドリまるに もどしたい ときは、マイルーム →「しゅじんこう」で <span class="k">🥚 ドリまる</span> を えらびます。レベル・ポイント・なかま・メダルは どちらでも 同じで、きえません。</li>'
         + '<li>女の子の キャラクターは この アプリの オリジナルです（市販の 人形や キャラクターの 名前・見た目は つかっていません）。</li></ul>'],
       ['💡', 'おぼえかたカード（まちがい直しの しくみ）', '<p>まちがえた もんだいに、その場で <b>暗記の コツ</b>を 出します。答えを 教える ヒントでは なく、「どう おぼえるか」の 方法です。</p><ul>'
@@ -4823,12 +4863,12 @@
   }
   function welcomePool() {   // しゅじんこうの ときは「ぼく」→「わたし」
     var pool = welcomePool0();
-    return heroOn() ? pool.map(function (t) { return t.replace(/ぼく/g, 'わたし'); }) : pool;
+    return girlOn() ? pool.map(function (t) { return t.replace(/ぼく/g, 'わたし'); }) : pool;
   }
   function welcomePool0() {   // そのときの がんばりに あわせた ことばを あつめる
     var k = todayKey(), h = new Date().getHours(), lv = levelOf(), ds = daysSinceLast(), pool = [];
     if (heroOn() && !hero().met) { hero().met = k; save(); }
-    if (heroOn() && hero().met === k && ds >= 0) return ['はじめまして！ わたしは ' + hero().name + '。ドリまるも なかまに なったよ。べんきょうすると なかまが あつまって くるんだって！'];
+    if (heroOn() && hero().met === k && ds >= 0) return ['はじめまして！ ' + (boyOn() ? 'ぼく' : 'わたし') + 'は ' + hero().name + '。ドリまるも なかまに なったよ。べんきょうすると なかまが あつまって くるんだって！'];
     if (ds < 0) return ['はじめまして！ ぼくは ' + mainName() + '。きみと いっしょに ' + (heroOn() ? 'なかまを あつめたいな' : 'つよく なりたいな')];
     var qs = questState(k), today = sheetsOnDay(k), s = streakIn(game.stamps), todayDone = !!game.stamps[k];
     if (ds >= 4) pool.push('おかえり！ また あえて うれしいよ', 'まってたよ！ きょう あえて うれしいな');
@@ -4912,7 +4952,7 @@
   function accGrid(wearObj, list, tiara, inDress) {   // アクセサリー（いくつでも つけられる）
     wearObj = wearObj || game.wear;
     list = list || ACCS.filter(function (a) { return !(a.id === 'ribbon' && heroOn()); });   // 女の子は「リボン」タブで えらぶ
-    if (tiara === undefined) tiara = heroOn();
+    if (tiara === undefined) tiara = girlOn();
     var ag = el('div', 'accs');
     list.forEach(function (a) {
       var un = a.ok(), nm = a.id === 'crown' && tiara ? 'ティアラ' : a.name;
@@ -5002,8 +5042,9 @@
         b.setAttribute('aria-pressed', String(dressTab === t[0])); tabs.appendChild(b);
       });
       ctl.appendChild(tabs);
-      if (dressTab === 'dress') { pickRow('ふく', DRESSES, 'dress'); colorRow('ふくの いろ', DRESS_COLORS, 'dressColor'); }
-      if (dressTab === 'hair') { pickRow('かみがた', HAIRS, 'hair'); colorRow('かみの いろ', HAIR_COLORS, 'hairColor'); }
+      var boyFirst = function (arr, ids) { return tg.id === 'hero' && boyOn() ? arr.filter(function (x) { return ids.indexOf(x[0]) >= 0; }).concat(arr.filter(function (x) { return ids.indexOf(x[0]) < 0; })) : arr; };
+      if (dressTab === 'dress') { pickRow('ふく', boyFirst(DRESSES, ['shorts', 'parka', 'soccer', 'jacket']), 'dress'); colorRow('ふくの いろ', DRESS_COLORS, 'dressColor'); }
+      if (dressTab === 'hair') { pickRow('かみがた', boyFirst(HAIRS, ['short', 'spiky', 'mash']), 'hair'); colorRow('かみの いろ', HAIR_COLORS, 'hairColor'); }
       if (dressTab === 'ribbon') { pickRow('リボン・かみかざり', HAIR_ACCS, 'hairAcc'); colorRow('リボンの いろ', ITEM_COLORS, 'accColor'); }
       if (dressTab === 'shoes') { pickRow('くつ', SHOES, 'shoes'); colorRow('くつの いろ', ITEM_COLORS, 'shoesColor'); }
       if (dressTab === 'bag') { pickRow('バッグ', BAGS, 'bag'); colorRow('バッグの いろ', ITEM_COLORS, 'bagColor'); }
@@ -5090,12 +5131,12 @@
     if (!heroOn()) { box.appendChild(html('h2', 'sec', 'アクセサリー <small>メダルや レベルで ふえる</small>')); box.appendChild(accGrid()); }
     box.appendChild(html('h2', 'sec', 'しゅじんこう'));
     var hp = el('div', 'panel'), ht = el('div', 'tabs inpage');
-    [[true, '👧 女の子（' + hero().name + '）'], [false, '🥚 ドリまる']].forEach(function (o) {
-      var b = btn('tab', o[1], function () { hero().on = o[0]; save(); syncFace(); renderGrow(); renderCharCard(); });
-      b.setAttribute('aria-pressed', String(heroOn() === o[0])); ht.appendChild(b);
+    [['girl', '👧 女の子'], ['boy', '👦 男の子'], ['dori', '🥚 ドリまる']].forEach(function (o) {
+      var b = btn('tab', o[1], function () { setHeroKind(o[0]); var pf = profile(); if (pf) { pf.hero = o[0]; saveProfiles(); } save(); syncFace(); renderGrow(); renderCharCard(); });
+      b.setAttribute('aria-pressed', String(heroKind() === o[0])); ht.appendChild(b);
     });
     hp.appendChild(ht);
-    hp.appendChild(el('p', 'muted', heroOn() ? '女の子が しゅじんこう。ドリまるは さいしょの なかまとして いっしょに います。きせかえは 上の「きせかえ」で。' : 'ドリまるが しゅじんこう（v31までと 同じ）。レベルも なかまも そのままです。'));
+    hp.appendChild(el('p', 'muted', heroOn() ? (boyOn() ? '男の子' : '女の子') + 'が しゅじんこう（なまえは ' + hero().name + '）。ドリまるは さいしょの なかまとして いっしょに います。きせかえは 上の「きせかえ」で。女の子と 男の子の きせかえは べつべつに おぼえて います。' : 'ドリまるが しゅじんこう。レベルも なかまも そのままです。'));
     box.appendChild(hp);
 
     box.appendChild(html('h2', 'sec', 'へやの かざり <small>レベルで ふえる</small>'));
@@ -5179,10 +5220,12 @@
       var b = btn('gbtn', null, function () { gsel = gr.id; Array.prototype.forEach.call(gg.children, function (c) { c.setAttribute('aria-pressed', String(c === b)); }); });
       b.appendChild(el('b', null, gr.short)); b.appendChild(el('small', null, PACKS.has(gr.id, 'math') ? '型 あり' : 'じぶんで 作る')); b.setAttribute('aria-pressed', 'false'); gg.appendChild(b);
     });
+    var hsel = 'girl', hseg = seg([['girl', '👧 女の子'], ['boy', '👦 男の子'], ['dori', '🥚 ドリまる']], 'girl', function (v) { hsel = v; });
+    p.appendChild(fld('しゅじんこう', hseg, '小学生の 画面に 出る キャラクターです。あとから マイルームで かえられます（中学生には 出ません）。'));
     p.appendChild(fld('学年', gg, '「型 あり」は 運営が 用意した もんだいが 入って います。ほかの 学年も「じぶんで つくる」で 使えます。'));
     p.appendChild(btn('btn', 'はじめる', function () {
       var v = name.value.trim(); if (!v) { alert('なまえを 入れて ください。'); return; } if (!gsel) { alert('学年を えらんで ください。'); return; }
-      addProfile(v.slice(0, 10), gsel); location.reload();
+      var np0 = addProfile(v.slice(0, 10), gsel); np0.hero = hsel; saveProfiles(); location.reload();
     }));
     if (setupMode === 'add') p.appendChild(btn('linkbtn', 'やめる', function () { renderGrow(); show('grow'); }));
     box.appendChild(p);

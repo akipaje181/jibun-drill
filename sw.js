@@ -1,5 +1,5 @@
 /* じぶんドリル service worker — offline cache */
-const VERSION = 'jibun-drill-v10';
+const VERSION = 'jibun-drill-v11';
 const CORE = [
   './index.html', './config.js', './manifest.webmanifest', './icon-192.png',
   './icon-512.png', './icon-180.png', './img/cheer-frame.webp', './img/fx-levelup.webp',
