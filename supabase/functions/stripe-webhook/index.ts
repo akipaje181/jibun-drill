@@ -15,6 +15,7 @@ async function applySubscription(sub: any) {
     user_id: userId,
     status: mapStatus(sub.status),
     plan: sub.metadata?.plan ?? (sub.items?.data?.[0]?.price?.recurring?.interval === 'year' ? 'year' : 'month'),
+    kids: Math.max(1, Number(sub.items?.data?.[0]?.quantity) || 1),
     current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
     stripe_customer_id: typeof sub.customer === 'string' ? sub.customer : sub.customer?.id,
     stripe_subscription_id: sub.id,
@@ -35,7 +36,7 @@ Deno.serve(async (req) => {
     switch (event.type) {
       case 'checkout.session.completed': {
         const s: any = event.data.object;
-        if (s.subscription) applySubscription(await stripe.subscriptions.retrieve(s.subscription));
+        if (s.subscription) await applySubscription(await stripe.subscriptions.retrieve(s.subscription));
         break;
       }
       case 'customer.subscription.created':

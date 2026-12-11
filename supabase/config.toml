@@ -5,6 +5,8 @@ verify_jwt = false   # Stripe からの 呼び出しには JWT が ない（署�
 verify_jwt = true
 [functions.portal]
 verify_jwt = true
+[functions.seats]
+verify_jwt = true
 
 # ログイン（メール認証）の 戻り先。supabase config push で 反映する
 [auth]

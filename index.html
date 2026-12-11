@@ -5202,7 +5202,9 @@
     if (prof.list.length > 1) acts.appendChild(btn('linkbtn shu', 'この 子どもを けす（きろくも 消えます）', function () {
       if (!confirm('「' + p.name + '」と その きろくを けします。元に もどせません。よろしいですか？')) return;
       try { localStorage.removeItem('jibun.rec.' + p.id); } catch (e) {}
-      prof.list = prof.list.filter(function (c) { return c.id !== p.id; }); prof.current = prof.list[0].id; saveProfiles(); location.reload();
+      prof.list = prof.list.filter(function (c) { return c.id !== p.id; }); prof.current = prof.list[0].id; saveProfiles();
+      var left = prof.list.length, pk = paidKids(), done = function () { location.reload(); };
+      if (pk > left && confirm('お支払いの 人数も ' + left + '人に へらしますか？（' + seatNote(left) + ' に なります）')) setSeats(left).then(done, done); else done();
     }));
     sp.appendChild(acts);
     box.appendChild(sp);
@@ -5213,7 +5215,7 @@
     var box = $('setup'); box.innerHTML = ''; cur = null; $('bar').hidden = true;
     var p = el('div', 'panel');
     p.appendChild(el('h3', null, setupMode === 'add' ? 'ほかの 子どもを 登録する' : 'はじめまして！'));
-    p.appendChild(el('p', 'muted', setupMode === 'add' ? 'なまえと 学年を 入れて ください。きろくは 子どもごとに 分かれます。' : 'つかう 子どもの なまえ（ニックネーム）と 学年を 入れて ください。あとから「せってい」で かえられます。'));
+    p.appendChild(el('p', 'muted', setupMode === 'add' ? 'なまえと 学年を 入れて ください。きろくは 子どもごとに 分かれます。' + (needSeat() ? 'いまの お支払いは ' + paidKids() + '人分です。登録すると ' + seatNote(paidKids() + 1) + ' に なります（2人目からは 半額）。' : '') : 'つかう 子どもの なまえ（ニックネーム）と 学年を 入れて ください。あとから「せってい」で かえられます。'));
     var name = txt('', 'なまえ（ニックネーム）'); name.maxLength = 10; p.appendChild(fld('なまえ', name));
     var gsel = null, gg = el('div', 'grades');
     PACKS.grades.forEach(function (gr) {
@@ -5225,7 +5227,14 @@
     p.appendChild(fld('学年', gg, '「型 あり」は 運営が 用意した もんだいが 入って います。ほかの 学年も「じぶんで つくる」で 使えます。'));
     p.appendChild(btn('btn', 'はじめる', function () {
       var v = name.value.trim(); if (!v) { alert('なまえを 入れて ください。'); return; } if (!gsel) { alert('学年を えらんで ください。'); return; }
-      var np0 = addProfile(v.slice(0, 10), gsel); np0.hero = hsel; saveProfiles(); location.reload();
+      var finish = function () { var np0 = addProfile(v.slice(0, 10), gsel); np0.hero = hsel; saveProfiles(); location.reload(); };
+      if (setupMode === 'add' && needSeat()) {
+        if (paidKids() >= 10) { alert('10人より 多くは 登録できません。'); return; }
+        if (!confirm('お支払いを ' + seatNote(paidKids() + 1) + ' に かえて 登録します（ふえた 分は 日割りで つぎの お支払いに 足されます）。よろしいですか？')) return;
+        setSeats(paidKids() + 1).then(finish, function (e) { alert('人数を かえられませんでした。' + ((e && e.message) || '')); });
+        return;
+      }
+      finish();
     }));
     if (setupMode === 'add') p.appendChild(btn('linkbtn', 'やめる', function () { renderGrow(); show('grow'); }));
     box.appendChild(p);
@@ -5447,6 +5456,15 @@
     if (e.status === 'past_due') return left > -7 ? { state: 'past_due', days: left, end: end } : { state: 'expired', days: 0, end: end };
     return { state: 'expired', days: 0, end: end };
   }
+  // 値段は 子どもの 人数ごと: 1人目 ＋ 2人目からの 1人あたり × (人数−1)
+  function priceFor(plan, n) { var y = plan === 'year', a = y ? (CFG.priceYear || 22000) : (CFG.priceMonth || 2200), b = y ? (CFG.priceYearExtra || 11000) : (CFG.priceMonthExtra || 1100); return a + b * Math.max(0, n - 1); }
+  function yen(n) { return '¥' + n.toLocaleString(); }
+  function paidKids() { if (!hasCloud() || !acct.user) return 0; var s = entInfo().state; return s === 'active' || s === 'past_due' ? Math.max(1, (acct.ent && acct.ent.kids) || 1) : 0; }   // 0 = 人数の 制限なし（無料期間・端末だけ）
+  function needSeat() { var k = paidKids(); return !!k && prof.list.length >= k; }
+  function setSeats(n) { return callFn('seats', { kids: n }).then(function (d) { if (acct.ent) acct.ent.kids = d.kids; try { localStorage.setItem(ENT_LS, JSON.stringify({ user_id: acct.user.id, at: Date.now(), ent: acct.ent })); } catch (e) {} return d; }); }
+  function planOf() { return (acct.ent && acct.ent.plan) === 'year' ? 'year' : 'month'; }
+  function seatNote(n) { var pl = planOf(); return '子ども ' + n + '人分で ' + yen(priceFor(pl, n)) + (pl === 'year' ? ' / 年' : ' / 月'); }
+  var buyN = 0;
   function gated() { if (!hasCloud()) return false; if (!acct.ready) return true; if (!acct.user) return true; var s = entInfo().state; return s === 'expired' || s === 'none'; }
   function fmtDate(t) { var d = new Date(t); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }
   function acctLine() {
@@ -5558,24 +5576,48 @@
       p.appendChild(sw);
       box.appendChild(p);
       var ip = el('div', 'panel'); ip.appendChild(el('h3', null, 'このアプリで できること'));
-      ip.appendChild(html('ul', 'muted', '<li>学年（小1〜中3）を えらぶと、その学年の もんだいが 出ます。</li><li>iPadの ペンで 書いて、自動で まるつけ。まちがえた 問題は なおすまで つぎに 進みません。</li><li>おうちの人が <b>じぶんで もんだいを 作れます</b>（カード／数字が 毎回 かわる 穴あき問題）。</li><li>登録から ' + (CFG.trialDays || 3) + '日間は 無料。つづける ときは 月 ¥' + (CFG.priceMonth || 3980).toLocaleString() + '、または 年 ¥' + (CFG.priceYear || 35760).toLocaleString() + '（一括）。' + (CFG.trialDays || 3) + '日以内に 購入すると 1か月 無料。</li>'));
+      ip.appendChild(html('ul', 'muted', '<li>学年（小1〜中3）を えらぶと、その学年の もんだいが 出ます。</li><li>iPadの ペンで 書いて、自動で まるつけ。まちがえた 問題は なおすまで つぎに 進みません。</li><li>おうちの人が <b>じぶんで もんだいを 作れます</b>（カード／数字が 毎回 かわる 穴あき問題）。</li><li>登録から ' + (CFG.trialDays || 3) + '日間は 無料。つづける ときは 子ども1人 月 ' + yen(priceFor('month', 1)) + '（2人目から 1人 ' + yen(priceFor('month', 2) - priceFor('month', 1)) + '）、または 年 ' + yen(priceFor('year', 1)) + '（2人目から 1人 ' + yen(priceFor('year', 2) - priceFor('year', 1)) + '）。' + (CFG.trialDays || 3) + '日以内に 購入すると 1か月 無料。</li>'));
       box.appendChild(ip);
       return;
     }
     var i = entInfo();
     p.appendChild(el('h3', null, 'アカウント'));
     p.appendChild(html('p', null, 'メール：<b>' + esc(acct.user.email || '') + '</b>'));
-    var st = i.state === 'trial' ? '無料期間中（あと ' + i.days + '日、' + fmtDate(i.end) + 'まで）' : i.state === 'active' ? (i.plan === 'year' ? '年払い' : '月払い') + 'で ご利用中（次回の 更新 ' + fmtDate(i.end) + '）' : i.state === 'past_due' ? 'お支払いが 確認できません（' + fmtDate(i.end) + '）' : '無料期間が 終わりました。つづけるには 購入して ください。';
+    var st = i.state === 'trial' ? '無料期間中（あと ' + i.days + '日、' + fmtDate(i.end) + 'まで）' : i.state === 'active' ? (i.plan === 'year' ? '年払い' : '月払い') + 'で ご利用中（子ども ' + paidKids() + '人分・次回の 更新 ' + fmtDate(i.end) + '）' : i.state === 'past_due' ? 'お支払いが 確認できません（' + fmtDate(i.end) + '）' : '無料期間が 終わりました。つづけるには 購入して ください。';
     p.appendChild(html('p', 'muted', '状態：<b>' + st + '</b>'));
     if (!i.plan || i.state === 'expired') {
+      var minN = Math.max(1, prof.list.length); if (buyN < minN) buyN = minN;
+      var kr = el('div', 'stp'); kr.appendChild(el('span', 'lbl', '子どもの 人数'));
+      kr.appendChild(btn('tool', '−', function () { if (buyN > minN) { buyN--; renderAccount(); } }));
+      kr.appendChild(el('b', null, buyN + '人'));
+      kr.appendChild(btn('tool', '＋', function () { if (buyN < 10) { buyN++; renderAccount(); } }));
       var buy = el('div', 'accs');
-      [['month', '月払い', '¥' + (CFG.priceMonth || 3980).toLocaleString() + ' / 月'], ['year', '年払い（一括）', '¥' + (CFG.priceYear || 35760).toLocaleString() + ' / 年']].forEach(function (o) {
-        var b = btn('acc', null, function () { startCheckout(o[0]); }); b.appendChild(el('span', null, o[1])); b.appendChild(el('small', null, o[2])); buy.appendChild(b);
+      [['month', '月払い', yen(priceFor('month', buyN)) + ' / 月'], ['year', '年払い（一括・2か月分 お得）', yen(priceFor('year', buyN)) + ' / 年']].forEach(function (o) {
+        var b = btn('acc', null, function () { startCheckout(o[0], buyN); }); b.appendChild(el('span', null, o[1])); b.appendChild(el('small', null, o[2])); buy.appendChild(b);
       });
       p.appendChild(el('h3', null, '購入する'));
+      p.appendChild(kr);
+      p.appendChild(el('p', 'muted', '1人目 月 ' + yen(priceFor('month', 1)) + '、2人目からは 半額の 月 ' + yen(priceFor('month', 2) - priceFor('month', 1)) + '。登録して いる 子どもの 人数より 少なくは できません。'));
       p.appendChild(buy);
       if (i.state === 'trial') p.appendChild(el('p', 'muted', '無料期間の うちに 購入すると、はじめの 1か月は 無料です（お支払いは 1か月後から）。'));
       p.appendChild(el('p', 'muted', 'お支払いは Stripe の 画面で 行います。カード情報は この アプリには 残りません。いつでも 解約できます。'));
+    }
+    if (paidKids() && acct.ent && acct.ent.stripe_subscription_id) {
+      var pk = paidKids(), lowN = Math.max(1, prof.list.length);
+      var sr = el('div', 'stp'); sr.appendChild(el('span', 'lbl', 'お支払いの 人数'));
+      sr.appendChild(btn('tool', '−', function () {
+        if (pk <= lowN) { alert('登録して いる 子どもが ' + prof.list.length + '人 います。へらす ときは 先に「せってい」で 子どもを けして ください。'); return; }
+        if (!confirm(seatNote(pk - 1) + ' に かえます。よろしいですか？')) return;
+        setSeats(pk - 1).then(function () { renderAccount(); }, function (e) { alert('かえられませんでした。' + ((e && e.message) || '')); });
+      }));
+      sr.appendChild(el('b', null, pk + '人'));
+      sr.appendChild(btn('tool', '＋', function () {
+        if (pk >= 10) return;
+        if (!confirm(seatNote(pk + 1) + ' に かえます（ふえた 分は 日割りで つぎの お支払いに 足されます）。よろしいですか？')) return;
+        setSeats(pk + 1).then(function () { renderAccount(); }, function (e) { alert('かえられませんでした。' + ((e && e.message) || '')); });
+      }));
+      p.appendChild(sr);
+      p.appendChild(el('p', 'muted', 'いまは ' + seatNote(pk) + '。子どもを 登録する ときに 足りなければ、その場で 1人分 ふやせます。'));
     }
     var acts = el('div', 'rec-actions');
     if (acct.ent && acct.ent.stripe_customer_id) acts.appendChild(btn('linkbtn', 'お支払いの 管理（解約・カードの 変更）', openPortal));
@@ -5600,9 +5642,9 @@
   function callFn(name, body) {
     return sb.functions.invoke(name, { body: body || {} }).then(function (res) { if (res.error) throw res.error; return res.data; });
   }
-  function startCheckout(plan) {
+  function startCheckout(plan, kids) {
     toastText('購入ページを ひらいて います…');
-    callFn('checkout', { plan: plan }).then(function (d) { if (d && d.url) location.href = d.url; else alert('購入ページを 開けませんでした。'); }, function (e) { alert('購入ページを 開けませんでした。' + ((e && e.message) || '')); });
+    callFn('checkout', { plan: plan, kids: kids || Math.max(1, prof.list.length) }).then(function (d) { if (d && d.url) location.href = d.url; else alert('購入ページを 開けませんでした。'); }, function (e) { alert('購入ページを 開けませんでした。' + ((e && e.message) || '')); });
   }
   function openPortal() { callFn('portal').then(function (d) { if (d && d.url) location.href = d.url; }, function () { alert('ひらけませんでした。'); }); }
   function afterLogin() {   // ログイン直後: 利用権 → 同期 → 画面

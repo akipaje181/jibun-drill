@@ -1,12 +1,18 @@
 // 購入ページ（Stripe Checkout）を 作る。登録から 3日以内なら 1か月無料（trial 30日）
+// 値段は 子どもの 人数ごと（段階料金: 1人目 2,200円、2人目から 1,100円。年は 22,000円／11,000円）。数量＝人数
 import { cors, json, stripe, userClient, adminClient, appUrl } from '../_shared.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
-    const { plan } = await req.json().catch(() => ({ plan: 'month' }));
-    const price = plan === 'year' ? Deno.env.get('STRIPE_PRICE_YEAR') : Deno.env.get('STRIPE_PRICE_MONTH');
-    if (!price) return json({ error: 'price not configured' }, 500);
+    const body = await req.json().catch(() => ({}));
+    const plan = body.plan === 'year' ? 'year' : 'month';
+    const kids = Math.min(10, Math.max(1, Math.floor(Number(body.kids) || 1)));
+    // 値段は lookup_key で さがす（tools/stripe_prices.sh で 作る）。古い 価格ID（1家庭 定額）には もどさない＝人数分 かかって しまうため
+    const key = plan === 'year' ? 'jibun_year_v2' : 'jibun_month_v2';
+    const found = await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 });
+    const price = found.data[0]?.id;
+    if (!price) return json({ error: 'price not configured (run tools/stripe_prices.sh)' }, 500);
 
     const sb = userClient(req);
     const { data: { user }, error } = await sb.auth.getUser();
@@ -27,10 +33,10 @@ Deno.serve(async (req) => {
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer,
-      line_items: [{ price, quantity: 1 }],
-      subscription_data: withinTrial ? { trial_period_days: 30, metadata: { user_id: user.id, plan } } : { metadata: { user_id: user.id, plan } },
+      line_items: [{ price, quantity: kids }],
+      subscription_data: withinTrial ? { trial_period_days: 30, metadata: { user_id: user.id, plan, kids: String(kids) } } : { metadata: { user_id: user.id, plan, kids: String(kids) } },
       client_reference_id: user.id,
-      metadata: { user_id: user.id, plan },
+      metadata: { user_id: user.id, plan, kids: String(kids) },
       success_url: appUrl() + '?paid=1',
       cancel_url: appUrl() + '?paid=0',
       locale: 'ja',

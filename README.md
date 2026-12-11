@@ -59,6 +59,7 @@
 - 同期: `docs` テーブルに `profiles` / `rec.<子どもid>` / `content` を JSON で置く。端末で保存するたびに 1.5秒後にまとめて送る（`cloudPush`→`flushQueue`、オフラインは `jibun.syncq` に貯めて再送）。ログイン時に `pullAll` で新しい方にそろえ、変わっていたら reload。ログアウトで端末の `jibun.*` を消す。
 - 利用権: `entitlements`（status: trial/active/past_due/canceled）。期限切れなら `gated()` が true になり、学習画面は開けず「購入する」へ。オフライン時は7日以内の cache で判定。
 - 購入: Edge Function `checkout`（登録から3日以内なら trial 30日）→ Stripe Checkout → `?paid=1` で戻る。`stripe-webhook` が entitlements を更新。`portal` で解約・カード変更。
+- 値段（2026-12-11〜）は子どもの人数ごと: 1人目 月2,200円／年22,000円、2人目から 1人 月1,100円／年11,000円。Stripe は段階料金（graduated）の値段2つを `tools/stripe_prices.sh` で作り、lookup_key `jibun_month_v2`／`jibun_year_v2` で `checkout` が探す（Secrets の価格IDは使わない）。数量＝人数。`entitlements.kids` に買った人数（`0002_kids.sql`）。購入後に子どもを足すと `seats` で数量を変える（日割り）。テスト: `launch.json` の `jibun-mock`（8768）で `?mock=trial` ／ `?mock=active&kids=2`
 - サーバ側は `supabase/`（migrations と functions）。デプロイは `supabase link` → `supabase db push` → `supabase functions deploy`。秘密の鍵は Supabase の Secrets（登録手順書 B-7）。
 
 ## まだ無いもの（プランの第2段階以降）

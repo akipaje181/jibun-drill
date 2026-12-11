@@ -5,6 +5,9 @@ window.JIBUN_CONFIG = {
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsZm1oZ25rd2FuaG5ic2pweXhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkwMjIxMzksImV4cCI6MjEwNDU5ODEzOX0.diCaXE1rXJ-w246bDRgVVzK4PrjMw8MTKvtt3p4oQQA',
   appUrl: 'https://akipaje181.github.io/jibun-drill/',
   trialDays: 3,
-  priceMonth: 3980,
-  priceYear: 35760
+  // 値段は 子どもの 人数ごと（2026-12-11）。1人目 と 2人目からの 1人あたり。実際の 請求額は Stripe の 値段（tools/stripe_prices.sh）
+  priceMonth: 2200,
+  priceMonthExtra: 1100,
+  priceYear: 22000,
+  priceYearExtra: 11000
 };
